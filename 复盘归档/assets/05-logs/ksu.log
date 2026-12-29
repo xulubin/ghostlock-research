@@ -1,0 +1,16 @@
+[*] root script start uid=0 euid=0
+[*] seccomp=Seccomp:	0 Seccomp_filters:	0 
+[*] ksud=/data/local/tmp/ksud
+[*] ksud_file=-rwxr-xr-x 1 shell shell 2660 2026-10-11 15:39 /data/local/tmp/ksud
+[*] uname=6.1.118-android14-11-gca0ef6d17716-ab13624819
+[*] iomem cache: cached 13498 bytes
+[*] fixup: attempt 1
+1+0 records in
+1+0 records out
+1 bytes (1 B) copied, 0.005 s, 200 B/s
+[*] policyload before=2 after=3
+[*] policy fixup rc=0
+[*] late-load kmi=android14-6.1
+[gl] root slot executed as uid=0; evidence -> /data/local/tmp/.gl_proof.*
+[*] late-load exit=0
+[*] temp su uid=0; watching kernelsu.ko

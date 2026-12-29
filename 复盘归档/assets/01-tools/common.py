@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-common.py — P011_43499 共用工具
+common.py — GhostLock（CVE-2026-43499）共用工具
 
 提供：
   * 项目路径常量

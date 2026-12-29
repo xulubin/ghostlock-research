@@ -1,4 +1,4 @@
-# P011_43499 / CVE-2026-43499 (GhostLock) 专用 conda 环境
+# CVE-2026-43499 (GhostLock) 专用 conda 环境
 #
 # 创建：
 #   conda env create -f envs/ghostlock.yml

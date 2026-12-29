@@ -11,3 +11,6 @@ Thumbs.db
 # Generated output
 *.log
 procmon_logs/
+
+# Local logs with machine-specific paths (not published)
+!复盘归档/assets/05-logs/*.log
