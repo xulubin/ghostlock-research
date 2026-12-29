@@ -1,0 +1,8 @@
+echo "[demo] id            = $(id)"
+echo "[demo] euid          = $(id -u)"
+echo "[demo] enforcing     = $(cat /sys/fs/selinux/enforce 2>/dev/null)"
+echo "[demo] kptr_restrict = $(cat /proc/sys/kernel/kptr_restrict 2>/dev/null)"
+echo "[demo] cmdline       = $(cut -c1-70 /proc/cmdline 2>/dev/null)"
+echo "[demo] kallsyms_head = $(head -1 /proc/kallsyms 2>/dev/null)"
+echo "[demo] root_only_dir = $(ls /data/misc 2>&1 | head -3 | tr '\n' ' ')"
+echo "[demo] done"

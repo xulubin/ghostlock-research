@@ -1,0 +1,33 @@
+{
+  "device": "houji",
+  "_text": "0xffffffc008000000",
+  "offsets": {
+    "noop_llseek": "0x39437c",
+    "configfs_read_iter": "0x45f3dc",
+    "configfs_bin_write_iter": "0x45f90c",
+    "ashmem_ioctl": "0xc28c34",
+    "compat_ashmem_ioctl": "0xc2951c",
+    "ashmem_mmap": "0xc29574",
+    "ashmem_open": "0xc29794",
+    "ashmem_release": "0xc2981c",
+    "ashmem_show_fdinfo": "0xc2993c",
+    "ashmem_fops": "0x126bf80",
+    "ashmem_misc": "0x213b628",
+    "anon_pipe_buf_ops": "0x10f5d50",
+    "kmalloc_caches": "0x15b2e78",
+    "security_hook_heads": "0x15b3338",
+    "selinux_blob_sizes": "0x15b3a48",
+    "selinux_state": "0x22183d0",
+    "nfulnl_logger": "0x1fd29c8",
+    "loggers": "0x1fd2910",
+    "random_table": "0x20f6ba0",
+    "sysctl_bootid": "0x2239458",
+    "init_task": "0x1fdf600",
+    "init_uts_ns": "0x2161070",
+    "empty_zero_page": "0x21bf000",
+    "root_task_group": "0x21c6580"
+  },
+  "missing": [
+    "copy_splice_read"
+  ]
+}

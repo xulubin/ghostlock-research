@@ -1,0 +1,1808 @@
+[
+  {
+    "struct": "task_struct",
+    "size": 4800,
+    "size_hex": "0x12c0",
+    "members": [
+      {
+        "name": "thread_info",
+        "byte_off": 0,
+        "byte_off_hex": "0x0",
+        "bit_off": 0,
+        "bit_size": 0,
+        "type": "struct thread_info"
+      },
+      {
+        "name": "__state",
+        "byte_off": 48,
+        "byte_off_hex": "0x30",
+        "bit_off": 384,
+        "bit_size": 0,
+        "type": "unsigned int"
+      },
+      {
+        "name": "stack",
+        "byte_off": 56,
+        "byte_off_hex": "0x38",
+        "bit_off": 448,
+        "bit_size": 0,
+        "type": "void *"
+      },
+      {
+        "name": "usage",
+        "byte_off": 64,
+        "byte_off_hex": "0x40",
+        "bit_off": 512,
+        "bit_size": 0,
+        "type": "refcount_t"
+      },
+      {
+        "name": "flags",
+        "byte_off": 68,
+        "byte_off_hex": "0x44",
+        "bit_off": 544,
+        "bit_size": 0,
+        "type": "unsigned int"
+      },
+      {
+        "name": "ptrace",
+        "byte_off": 72,
+        "byte_off_hex": "0x48",
+        "bit_off": 576,
+        "bit_size": 0,
+        "type": "unsigned int"
+      },
+      {
+        "name": "on_cpu",
+        "byte_off": 76,
+        "byte_off_hex": "0x4c",
+        "bit_off": 608,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "wake_entry",
+        "byte_off": 80,
+        "byte_off_hex": "0x50",
+        "bit_off": 640,
+        "bit_size": 0,
+        "type": "struct __call_single_node"
+      },
+      {
+        "name": "wakee_flips",
+        "byte_off": 96,
+        "byte_off_hex": "0x60",
+        "bit_off": 768,
+        "bit_size": 0,
+        "type": "unsigned int"
+      },
+      {
+        "name": "wakee_flip_decay_ts",
+        "byte_off": 104,
+        "byte_off_hex": "0x68",
+        "bit_off": 832,
+        "bit_size": 0,
+        "type": "unsigned long"
+      },
+      {
+        "name": "last_wakee",
+        "byte_off": 112,
+        "byte_off_hex": "0x70",
+        "bit_off": 896,
+        "bit_size": 0,
+        "type": "struct task_struct *"
+      },
+      {
+        "name": "recent_used_cpu",
+        "byte_off": 120,
+        "byte_off_hex": "0x78",
+        "bit_off": 960,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "wake_cpu",
+        "byte_off": 124,
+        "byte_off_hex": "0x7c",
+        "bit_off": 992,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "on_rq",
+        "byte_off": 128,
+        "byte_off_hex": "0x80",
+        "bit_off": 1024,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "prio",
+        "byte_off": 132,
+        "byte_off_hex": "0x84",
+        "bit_off": 1056,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "static_prio",
+        "byte_off": 136,
+        "byte_off_hex": "0x88",
+        "bit_off": 1088,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "normal_prio",
+        "byte_off": 140,
+        "byte_off_hex": "0x8c",
+        "bit_off": 1120,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "rt_priority",
+        "byte_off": 144,
+        "byte_off_hex": "0x90",
+        "bit_off": 1152,
+        "bit_size": 0,
+        "type": "unsigned int"
+      },
+      {
+        "name": "se",
+        "byte_off": 192,
+        "byte_off_hex": "0xc0",
+        "bit_off": 1536,
+        "bit_size": 0,
+        "type": "struct sched_entity"
+      },
+      {
+        "name": "rt",
+        "byte_off": 512,
+        "byte_off_hex": "0x200",
+        "bit_off": 4096,
+        "bit_size": 0,
+        "type": "struct sched_rt_entity"
+      },
+      {
+        "name": "dl",
+        "byte_off": 592,
+        "byte_off_hex": "0x250",
+        "bit_off": 4736,
+        "bit_size": 0,
+        "type": "struct sched_dl_entity"
+      },
+      {
+        "name": "sched_class",
+        "byte_off": 832,
+        "byte_off_hex": "0x340",
+        "bit_off": 6656,
+        "bit_size": 0,
+        "type": "struct sched_class *"
+      },
+      {
+        "name": "sched_task_group",
+        "byte_off": 840,
+        "byte_off_hex": "0x348",
+        "bit_off": 6720,
+        "bit_size": 0,
+        "type": "struct task_group *"
+      },
+      {
+        "name": "uclamp_req",
+        "byte_off": 848,
+        "byte_off_hex": "0x350",
+        "bit_off": 6784,
+        "bit_size": 0,
+        "type": "struct uclamp_se[2]"
+      },
+      {
+        "name": "uclamp",
+        "byte_off": 856,
+        "byte_off_hex": "0x358",
+        "bit_off": 6848,
+        "bit_size": 0,
+        "type": "struct uclamp_se[2]"
+      },
+      {
+        "name": "stats",
+        "byte_off": 896,
+        "byte_off_hex": "0x380",
+        "bit_off": 7168,
+        "bit_size": 0,
+        "type": "struct sched_statistics"
+      },
+      {
+        "name": "preempt_notifiers",
+        "byte_off": 1152,
+        "byte_off_hex": "0x480",
+        "bit_off": 9216,
+        "bit_size": 0,
+        "type": "struct hlist_head"
+      },
+      {
+        "name": "policy",
+        "byte_off": 1160,
+        "byte_off_hex": "0x488",
+        "bit_off": 9280,
+        "bit_size": 0,
+        "type": "unsigned int"
+      },
+      {
+        "name": "nr_cpus_allowed",
+        "byte_off": 1164,
+        "byte_off_hex": "0x48c",
+        "bit_off": 9312,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "cpus_ptr",
+        "byte_off": 1168,
+        "byte_off_hex": "0x490",
+        "bit_off": 9344,
+        "bit_size": 0,
+        "type": "cpumask_t *"
+      },
+      {
+        "name": "user_cpus_ptr",
+        "byte_off": 1176,
+        "byte_off_hex": "0x498",
+        "bit_off": 9408,
+        "bit_size": 0,
+        "type": "cpumask_t *"
+      },
+      {
+        "name": "cpus_mask",
+        "byte_off": 1184,
+        "byte_off_hex": "0x4a0",
+        "bit_off": 9472,
+        "bit_size": 0,
+        "type": "cpumask_t"
+      },
+      {
+        "name": "migration_pending",
+        "byte_off": 1192,
+        "byte_off_hex": "0x4a8",
+        "bit_off": 9536,
+        "bit_size": 0,
+        "type": "void *"
+      },
+      {
+        "name": "migration_disabled",
+        "byte_off": 1200,
+        "byte_off_hex": "0x4b0",
+        "bit_off": 9600,
+        "bit_size": 0,
+        "type": "unsigned short"
+      },
+      {
+        "name": "migration_flags",
+        "byte_off": 1202,
+        "byte_off_hex": "0x4b2",
+        "bit_off": 9616,
+        "bit_size": 0,
+        "type": "unsigned short"
+      },
+      {
+        "name": "rcu_read_lock_nesting",
+        "byte_off": 1204,
+        "byte_off_hex": "0x4b4",
+        "bit_off": 9632,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "rcu_read_unlock_special",
+        "byte_off": 1208,
+        "byte_off_hex": "0x4b8",
+        "bit_off": 9664,
+        "bit_size": 0,
+        "type": "union rcu_special"
+      },
+      {
+        "name": "rcu_node_entry",
+        "byte_off": 1216,
+        "byte_off_hex": "0x4c0",
+        "bit_off": 9728,
+        "bit_size": 0,
+        "type": "struct list_head"
+      },
+      {
+        "name": "rcu_blocked_node",
+        "byte_off": 1232,
+        "byte_off_hex": "0x4d0",
+        "bit_off": 9856,
+        "bit_size": 0,
+        "type": "struct rcu_node *"
+      },
+      {
+        "name": "rcu_tasks_nvcsw",
+        "byte_off": 1240,
+        "byte_off_hex": "0x4d8",
+        "bit_off": 9920,
+        "bit_size": 0,
+        "type": "unsigned long"
+      },
+      {
+        "name": "rcu_tasks_holdout",
+        "byte_off": 1248,
+        "byte_off_hex": "0x4e0",
+        "bit_off": 9984,
+        "bit_size": 0,
+        "type": "u8"
+      },
+      {
+        "name": "rcu_tasks_idx",
+        "byte_off": 1249,
+        "byte_off_hex": "0x4e1",
+        "bit_off": 9992,
+        "bit_size": 0,
+        "type": "u8"
+      },
+      {
+        "name": "rcu_tasks_idle_cpu",
+        "byte_off": 1252,
+        "byte_off_hex": "0x4e4",
+        "bit_off": 10016,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "rcu_tasks_holdout_list",
+        "byte_off": 1256,
+        "byte_off_hex": "0x4e8",
+        "bit_off": 10048,
+        "bit_size": 0,
+        "type": "struct list_head"
+      },
+      {
+        "name": "trc_reader_nesting",
+        "byte_off": 1272,
+        "byte_off_hex": "0x4f8",
+        "bit_off": 10176,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "trc_ipi_to_cpu",
+        "byte_off": 1276,
+        "byte_off_hex": "0x4fc",
+        "bit_off": 10208,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "trc_reader_special",
+        "byte_off": 1280,
+        "byte_off_hex": "0x500",
+        "bit_off": 10240,
+        "bit_size": 0,
+        "type": "union rcu_special"
+      },
+      {
+        "name": "trc_holdout_list",
+        "byte_off": 1288,
+        "byte_off_hex": "0x508",
+        "bit_off": 10304,
+        "bit_size": 0,
+        "type": "struct list_head"
+      },
+      {
+        "name": "trc_blkd_node",
+        "byte_off": 1304,
+        "byte_off_hex": "0x518",
+        "bit_off": 10432,
+        "bit_size": 0,
+        "type": "struct list_head"
+      },
+      {
+        "name": "trc_blkd_cpu",
+        "byte_off": 1320,
+        "byte_off_hex": "0x528",
+        "bit_off": 10560,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "sched_info",
+        "byte_off": 1328,
+        "byte_off_hex": "0x530",
+        "bit_off": 10624,
+        "bit_size": 0,
+        "type": "struct sched_info"
+      },
+      {
+        "name": "tasks",
+        "byte_off": 1360,
+        "byte_off_hex": "0x550",
+        "bit_off": 10880,
+        "bit_size": 0,
+        "type": "struct list_head"
+      },
+      {
+        "name": "pushable_tasks",
+        "byte_off": 1376,
+        "byte_off_hex": "0x560",
+        "bit_off": 11008,
+        "bit_size": 0,
+        "type": "struct plist_node"
+      },
+      {
+        "name": "pushable_dl_tasks",
+        "byte_off": 1416,
+        "byte_off_hex": "0x588",
+        "bit_off": 11328,
+        "bit_size": 0,
+        "type": "struct rb_node"
+      },
+      {
+        "name": "mm",
+        "byte_off": 1440,
+        "byte_off_hex": "0x5a0",
+        "bit_off": 11520,
+        "bit_size": 0,
+        "type": "struct mm_struct *"
+      },
+      {
+        "name": "active_mm",
+        "byte_off": 1448,
+        "byte_off_hex": "0x5a8",
+        "bit_off": 11584,
+        "bit_size": 0,
+        "type": "struct mm_struct *"
+      },
+      {
+        "name": "rss_stat",
+        "byte_off": 1456,
+        "byte_off_hex": "0x5b0",
+        "bit_off": 11648,
+        "bit_size": 0,
+        "type": "struct task_rss_stat"
+      },
+      {
+        "name": "exit_state",
+        "byte_off": 1476,
+        "byte_off_hex": "0x5c4",
+        "bit_off": 11808,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "exit_code",
+        "byte_off": 1480,
+        "byte_off_hex": "0x5c8",
+        "bit_off": 11840,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "exit_signal",
+        "byte_off": 1484,
+        "byte_off_hex": "0x5cc",
+        "bit_off": 11872,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "pdeath_signal",
+        "byte_off": 1488,
+        "byte_off_hex": "0x5d0",
+        "bit_off": 11904,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "jobctl",
+        "byte_off": 1496,
+        "byte_off_hex": "0x5d8",
+        "bit_off": 11968,
+        "bit_size": 0,
+        "type": "unsigned long"
+      },
+      {
+        "name": "personality",
+        "byte_off": 1504,
+        "byte_off_hex": "0x5e0",
+        "bit_off": 12032,
+        "bit_size": 0,
+        "type": "unsigned int"
+      },
+      {
+        "name": "sched_reset_on_fork",
+        "byte_off": 1508,
+        "byte_off_hex": "0x5e4",
+        "bit_off": 12064,
+        "bit_size": 1,
+        "type": "unsigned int"
+      },
+      {
+        "name": "sched_contributes_to_load",
+        "byte_off": 1508,
+        "byte_off_hex": "0x5e4",
+        "bit_off": 12065,
+        "bit_size": 1,
+        "type": "unsigned int"
+      },
+      {
+        "name": "sched_migrated",
+        "byte_off": 1508,
+        "byte_off_hex": "0x5e4",
+        "bit_off": 12066,
+        "bit_size": 1,
+        "type": "unsigned int"
+      },
+      {
+        "name": "sched_psi_wake_requeue",
+        "byte_off": 1508,
+        "byte_off_hex": "0x5e4",
+        "bit_off": 12067,
+        "bit_size": 1,
+        "type": "unsigned int"
+      },
+      {
+        "name": "sched_remote_wakeup",
+        "byte_off": 1512,
+        "byte_off_hex": "0x5e8",
+        "bit_off": 12096,
+        "bit_size": 1,
+        "type": "unsigned int"
+      },
+      {
+        "name": "in_execve",
+        "byte_off": 1512,
+        "byte_off_hex": "0x5e8",
+        "bit_off": 12097,
+        "bit_size": 1,
+        "type": "unsigned int"
+      },
+      {
+        "name": "in_iowait",
+        "byte_off": 1512,
+        "byte_off_hex": "0x5e8",
+        "bit_off": 12098,
+        "bit_size": 1,
+        "type": "unsigned int"
+      },
+      {
+        "name": "in_user_fault",
+        "byte_off": 1512,
+        "byte_off_hex": "0x5e8",
+        "bit_off": 12099,
+        "bit_size": 1,
+        "type": "unsigned int"
+      },
+      {
+        "name": "in_lru_fault",
+        "byte_off": 1512,
+        "byte_off_hex": "0x5e8",
+        "bit_off": 12100,
+        "bit_size": 1,
+        "type": "unsigned int"
+      },
+      {
+        "name": "no_cgroup_migration",
+        "byte_off": 1512,
+        "byte_off_hex": "0x5e8",
+        "bit_off": 12101,
+        "bit_size": 1,
+        "type": "unsigned int"
+      },
+      {
+        "name": "frozen",
+        "byte_off": 1512,
+        "byte_off_hex": "0x5e8",
+        "bit_off": 12102,
+        "bit_size": 1,
+        "type": "unsigned int"
+      },
+      {
+        "name": "use_memdelay",
+        "byte_off": 1512,
+        "byte_off_hex": "0x5e8",
+        "bit_off": 12103,
+        "bit_size": 1,
+        "type": "unsigned int"
+      },
+      {
+        "name": "in_memstall",
+        "byte_off": 1513,
+        "byte_off_hex": "0x5e9",
+        "bit_off": 12104,
+        "bit_size": 1,
+        "type": "unsigned int"
+      },
+      {
+        "name": "in_page_owner",
+        "byte_off": 1513,
+        "byte_off_hex": "0x5e9",
+        "bit_off": 12105,
+        "bit_size": 1,
+        "type": "unsigned int"
+      },
+      {
+        "name": "in_eventfd",
+        "byte_off": 1513,
+        "byte_off_hex": "0x5e9",
+        "bit_off": 12106,
+        "bit_size": 1,
+        "type": "unsigned int"
+      },
+      {
+        "name": "atomic_flags",
+        "byte_off": 1520,
+        "byte_off_hex": "0x5f0",
+        "bit_off": 12160,
+        "bit_size": 0,
+        "type": "unsigned long"
+      },
+      {
+        "name": "restart_block",
+        "byte_off": 1528,
+        "byte_off_hex": "0x5f8",
+        "bit_off": 12224,
+        "bit_size": 0,
+        "type": "struct restart_block"
+      },
+      {
+        "name": "pid",
+        "byte_off": 1584,
+        "byte_off_hex": "0x630",
+        "bit_off": 12672,
+        "bit_size": 0,
+        "type": "pid_t"
+      },
+      {
+        "name": "tgid",
+        "byte_off": 1588,
+        "byte_off_hex": "0x634",
+        "bit_off": 12704,
+        "bit_size": 0,
+        "type": "pid_t"
+      },
+      {
+        "name": "stack_canary",
+        "byte_off": 1592,
+        "byte_off_hex": "0x638",
+        "bit_off": 12736,
+        "bit_size": 0,
+        "type": "unsigned long"
+      },
+      {
+        "name": "real_parent",
+        "byte_off": 1600,
+        "byte_off_hex": "0x640",
+        "bit_off": 12800,
+        "bit_size": 0,
+        "type": "struct task_struct *"
+      },
+      {
+        "name": "parent",
+        "byte_off": 1608,
+        "byte_off_hex": "0x648",
+        "bit_off": 12864,
+        "bit_size": 0,
+        "type": "struct task_struct *"
+      },
+      {
+        "name": "children",
+        "byte_off": 1616,
+        "byte_off_hex": "0x650",
+        "bit_off": 12928,
+        "bit_size": 0,
+        "type": "struct list_head"
+      },
+      {
+        "name": "sibling",
+        "byte_off": 1632,
+        "byte_off_hex": "0x660",
+        "bit_off": 13056,
+        "bit_size": 0,
+        "type": "struct list_head"
+      },
+      {
+        "name": "group_leader",
+        "byte_off": 1648,
+        "byte_off_hex": "0x670",
+        "bit_off": 13184,
+        "bit_size": 0,
+        "type": "struct task_struct *"
+      },
+      {
+        "name": "ptraced",
+        "byte_off": 1656,
+        "byte_off_hex": "0x678",
+        "bit_off": 13248,
+        "bit_size": 0,
+        "type": "struct list_head"
+      },
+      {
+        "name": "ptrace_entry",
+        "byte_off": 1672,
+        "byte_off_hex": "0x688",
+        "bit_off": 13376,
+        "bit_size": 0,
+        "type": "struct list_head"
+      },
+      {
+        "name": "thread_pid",
+        "byte_off": 1688,
+        "byte_off_hex": "0x698",
+        "bit_off": 13504,
+        "bit_size": 0,
+        "type": "struct pid *"
+      },
+      {
+        "name": "pid_links",
+        "byte_off": 1696,
+        "byte_off_hex": "0x6a0",
+        "bit_off": 13568,
+        "bit_size": 0,
+        "type": "struct hlist_node[4]"
+      },
+      {
+        "name": "thread_group",
+        "byte_off": 1760,
+        "byte_off_hex": "0x6e0",
+        "bit_off": 14080,
+        "bit_size": 0,
+        "type": "struct list_head"
+      },
+      {
+        "name": "thread_node",
+        "byte_off": 1776,
+        "byte_off_hex": "0x6f0",
+        "bit_off": 14208,
+        "bit_size": 0,
+        "type": "struct list_head"
+      },
+      {
+        "name": "vfork_done",
+        "byte_off": 1792,
+        "byte_off_hex": "0x700",
+        "bit_off": 14336,
+        "bit_size": 0,
+        "type": "struct completion *"
+      },
+      {
+        "name": "set_child_tid",
+        "byte_off": 1800,
+        "byte_off_hex": "0x708",
+        "bit_off": 14400,
+        "bit_size": 0,
+        "type": "user *"
+      },
+      {
+        "name": "clear_child_tid",
+        "byte_off": 1808,
+        "byte_off_hex": "0x710",
+        "bit_off": 14464,
+        "bit_size": 0,
+        "type": "user *"
+      },
+      {
+        "name": "worker_private",
+        "byte_off": 1816,
+        "byte_off_hex": "0x718",
+        "bit_off": 14528,
+        "bit_size": 0,
+        "type": "void *"
+      },
+      {
+        "name": "utime",
+        "byte_off": 1824,
+        "byte_off_hex": "0x720",
+        "bit_off": 14592,
+        "bit_size": 0,
+        "type": "u64"
+      },
+      {
+        "name": "stime",
+        "byte_off": 1832,
+        "byte_off_hex": "0x728",
+        "bit_off": 14656,
+        "bit_size": 0,
+        "type": "u64"
+      },
+      {
+        "name": "gtime",
+        "byte_off": 1840,
+        "byte_off_hex": "0x730",
+        "bit_off": 14720,
+        "bit_size": 0,
+        "type": "u64"
+      },
+      {
+        "name": "time_in_state",
+        "byte_off": 1848,
+        "byte_off_hex": "0x738",
+        "bit_off": 14784,
+        "bit_size": 0,
+        "type": "u64 *"
+      },
+      {
+        "name": "max_state",
+        "byte_off": 1856,
+        "byte_off_hex": "0x740",
+        "bit_off": 14848,
+        "bit_size": 0,
+        "type": "unsigned int"
+      },
+      {
+        "name": "prev_cputime",
+        "byte_off": 1864,
+        "byte_off_hex": "0x748",
+        "bit_off": 14912,
+        "bit_size": 0,
+        "type": "struct prev_cputime"
+      },
+      {
+        "name": "nvcsw",
+        "byte_off": 1888,
+        "byte_off_hex": "0x760",
+        "bit_off": 15104,
+        "bit_size": 0,
+        "type": "unsigned long"
+      },
+      {
+        "name": "nivcsw",
+        "byte_off": 1896,
+        "byte_off_hex": "0x768",
+        "bit_off": 15168,
+        "bit_size": 0,
+        "type": "unsigned long"
+      },
+      {
+        "name": "start_time",
+        "byte_off": 1904,
+        "byte_off_hex": "0x770",
+        "bit_off": 15232,
+        "bit_size": 0,
+        "type": "u64"
+      },
+      {
+        "name": "start_boottime",
+        "byte_off": 1912,
+        "byte_off_hex": "0x778",
+        "bit_off": 15296,
+        "bit_size": 0,
+        "type": "u64"
+      },
+      {
+        "name": "min_flt",
+        "byte_off": 1920,
+        "byte_off_hex": "0x780",
+        "bit_off": 15360,
+        "bit_size": 0,
+        "type": "unsigned long"
+      },
+      {
+        "name": "maj_flt",
+        "byte_off": 1928,
+        "byte_off_hex": "0x788",
+        "bit_off": 15424,
+        "bit_size": 0,
+        "type": "unsigned long"
+      },
+      {
+        "name": "posix_cputimers",
+        "byte_off": 1936,
+        "byte_off_hex": "0x790",
+        "bit_off": 15488,
+        "bit_size": 0,
+        "type": "struct posix_cputimers"
+      },
+      {
+        "name": "posix_cputimers_work",
+        "byte_off": 2016,
+        "byte_off_hex": "0x7e0",
+        "bit_off": 16128,
+        "bit_size": 0,
+        "type": "struct posix_cputimers_work"
+      },
+      {
+        "name": "ptracer_cred",
+        "byte_off": 2088,
+        "byte_off_hex": "0x828",
+        "bit_off": 16704,
+        "bit_size": 0,
+        "type": "struct cred *"
+      },
+      {
+        "name": "real_cred",
+        "byte_off": 2096,
+        "byte_off_hex": "0x830",
+        "bit_off": 16768,
+        "bit_size": 0,
+        "type": "struct cred *"
+      },
+      {
+        "name": "cred",
+        "byte_off": 2104,
+        "byte_off_hex": "0x838",
+        "bit_off": 16832,
+        "bit_size": 0,
+        "type": "struct cred *"
+      },
+      {
+        "name": "cached_requested_key",
+        "byte_off": 2112,
+        "byte_off_hex": "0x840",
+        "bit_off": 16896,
+        "bit_size": 0,
+        "type": "struct key *"
+      },
+      {
+        "name": "comm",
+        "byte_off": 2120,
+        "byte_off_hex": "0x848",
+        "bit_off": 16960,
+        "bit_size": 0,
+        "type": "char[16]"
+      },
+      {
+        "name": "nameidata",
+        "byte_off": 2136,
+        "byte_off_hex": "0x858",
+        "bit_off": 17088,
+        "bit_size": 0,
+        "type": "struct nameidata *"
+      },
+      {
+        "name": "last_switch_count",
+        "byte_off": 2144,
+        "byte_off_hex": "0x860",
+        "bit_off": 17152,
+        "bit_size": 0,
+        "type": "unsigned long"
+      },
+      {
+        "name": "last_switch_time",
+        "byte_off": 2152,
+        "byte_off_hex": "0x868",
+        "bit_off": 17216,
+        "bit_size": 0,
+        "type": "unsigned long"
+      },
+      {
+        "name": "fs",
+        "byte_off": 2160,
+        "byte_off_hex": "0x870",
+        "bit_off": 17280,
+        "bit_size": 0,
+        "type": "struct fs_struct *"
+      },
+      {
+        "name": "files",
+        "byte_off": 2168,
+        "byte_off_hex": "0x878",
+        "bit_off": 17344,
+        "bit_size": 0,
+        "type": "struct files_struct *"
+      },
+      {
+        "name": "io_uring",
+        "byte_off": 2176,
+        "byte_off_hex": "0x880",
+        "bit_off": 17408,
+        "bit_size": 0,
+        "type": "struct io_uring_task *"
+      },
+      {
+        "name": "nsproxy",
+        "byte_off": 2184,
+        "byte_off_hex": "0x888",
+        "bit_off": 17472,
+        "bit_size": 0,
+        "type": "struct nsproxy *"
+      },
+      {
+        "name": "signal",
+        "byte_off": 2192,
+        "byte_off_hex": "0x890",
+        "bit_off": 17536,
+        "bit_size": 0,
+        "type": "struct signal_struct *"
+      },
+      {
+        "name": "sighand",
+        "byte_off": 2200,
+        "byte_off_hex": "0x898",
+        "bit_off": 17600,
+        "bit_size": 0,
+        "type": "struct sighand_struct *"
+      },
+      {
+        "name": "blocked",
+        "byte_off": 2208,
+        "byte_off_hex": "0x8a0",
+        "bit_off": 17664,
+        "bit_size": 0,
+        "type": "sigset_t"
+      },
+      {
+        "name": "real_blocked",
+        "byte_off": 2216,
+        "byte_off_hex": "0x8a8",
+        "bit_off": 17728,
+        "bit_size": 0,
+        "type": "sigset_t"
+      },
+      {
+        "name": "saved_sigmask",
+        "byte_off": 2224,
+        "byte_off_hex": "0x8b0",
+        "bit_off": 17792,
+        "bit_size": 0,
+        "type": "sigset_t"
+      },
+      {
+        "name": "pending",
+        "byte_off": 2232,
+        "byte_off_hex": "0x8b8",
+        "bit_off": 17856,
+        "bit_size": 0,
+        "type": "struct sigpending"
+      },
+      {
+        "name": "sas_ss_sp",
+        "byte_off": 2256,
+        "byte_off_hex": "0x8d0",
+        "bit_off": 18048,
+        "bit_size": 0,
+        "type": "unsigned long"
+      },
+      {
+        "name": "sas_ss_size",
+        "byte_off": 2264,
+        "byte_off_hex": "0x8d8",
+        "bit_off": 18112,
+        "bit_size": 0,
+        "type": "size_t"
+      },
+      {
+        "name": "sas_ss_flags",
+        "byte_off": 2272,
+        "byte_off_hex": "0x8e0",
+        "bit_off": 18176,
+        "bit_size": 0,
+        "type": "unsigned int"
+      },
+      {
+        "name": "task_works",
+        "byte_off": 2280,
+        "byte_off_hex": "0x8e8",
+        "bit_off": 18240,
+        "bit_size": 0,
+        "type": "struct callback_head *"
+      },
+      {
+        "name": "audit_context",
+        "byte_off": 2288,
+        "byte_off_hex": "0x8f0",
+        "bit_off": 18304,
+        "bit_size": 0,
+        "type": "struct audit_context *"
+      },
+      {
+        "name": "loginuid",
+        "byte_off": 2296,
+        "byte_off_hex": "0x8f8",
+        "bit_off": 18368,
+        "bit_size": 0,
+        "type": "kuid_t"
+      },
+      {
+        "name": "sessionid",
+        "byte_off": 2300,
+        "byte_off_hex": "0x8fc",
+        "bit_off": 18400,
+        "bit_size": 0,
+        "type": "unsigned int"
+      },
+      {
+        "name": "seccomp",
+        "byte_off": 2304,
+        "byte_off_hex": "0x900",
+        "bit_off": 18432,
+        "bit_size": 0,
+        "type": "struct seccomp"
+      },
+      {
+        "name": "syscall_dispatch",
+        "byte_off": 2320,
+        "byte_off_hex": "0x910",
+        "bit_off": 18560,
+        "bit_size": 0,
+        "type": "struct syscall_user_dispatch"
+      },
+      {
+        "name": "parent_exec_id",
+        "byte_off": 2320,
+        "byte_off_hex": "0x910",
+        "bit_off": 18560,
+        "bit_size": 0,
+        "type": "u64"
+      },
+      {
+        "name": "self_exec_id",
+        "byte_off": 2328,
+        "byte_off_hex": "0x918",
+        "bit_off": 18624,
+        "bit_size": 0,
+        "type": "u64"
+      },
+      {
+        "name": "alloc_lock",
+        "byte_off": 2336,
+        "byte_off_hex": "0x920",
+        "bit_off": 18688,
+        "bit_size": 0,
+        "type": "spinlock_t"
+      },
+      {
+        "name": "pi_lock",
+        "byte_off": 2340,
+        "byte_off_hex": "0x924",
+        "bit_off": 18720,
+        "bit_size": 0,
+        "type": "raw_spinlock_t"
+      },
+      {
+        "name": "wake_q",
+        "byte_off": 2344,
+        "byte_off_hex": "0x928",
+        "bit_off": 18752,
+        "bit_size": 0,
+        "type": "struct wake_q_node"
+      },
+      {
+        "name": "wake_q_count",
+        "byte_off": 2352,
+        "byte_off_hex": "0x930",
+        "bit_off": 18816,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "pi_waiters",
+        "byte_off": 2360,
+        "byte_off_hex": "0x938",
+        "bit_off": 18880,
+        "bit_size": 0,
+        "type": "struct rb_root_cached"
+      },
+      {
+        "name": "pi_top_task",
+        "byte_off": 2376,
+        "byte_off_hex": "0x948",
+        "bit_off": 19008,
+        "bit_size": 0,
+        "type": "struct task_struct *"
+      },
+      {
+        "name": "pi_blocked_on",
+        "byte_off": 2384,
+        "byte_off_hex": "0x950",
+        "bit_off": 19072,
+        "bit_size": 0,
+        "type": "struct rt_mutex_waiter *"
+      },
+      {
+        "name": "journal_info",
+        "byte_off": 2392,
+        "byte_off_hex": "0x958",
+        "bit_off": 19136,
+        "bit_size": 0,
+        "type": "void *"
+      },
+      {
+        "name": "bio_list",
+        "byte_off": 2400,
+        "byte_off_hex": "0x960",
+        "bit_off": 19200,
+        "bit_size": 0,
+        "type": "struct bio_list *"
+      },
+      {
+        "name": "plug",
+        "byte_off": 2408,
+        "byte_off_hex": "0x968",
+        "bit_off": 19264,
+        "bit_size": 0,
+        "type": "struct blk_plug *"
+      },
+      {
+        "name": "reclaim_state",
+        "byte_off": 2416,
+        "byte_off_hex": "0x970",
+        "bit_off": 19328,
+        "bit_size": 0,
+        "type": "struct reclaim_state *"
+      },
+      {
+        "name": "backing_dev_info",
+        "byte_off": 2424,
+        "byte_off_hex": "0x978",
+        "bit_off": 19392,
+        "bit_size": 0,
+        "type": "struct backing_dev_info *"
+      },
+      {
+        "name": "io_context",
+        "byte_off": 2432,
+        "byte_off_hex": "0x980",
+        "bit_off": 19456,
+        "bit_size": 0,
+        "type": "struct io_context *"
+      },
+      {
+        "name": "capture_control",
+        "byte_off": 2440,
+        "byte_off_hex": "0x988",
+        "bit_off": 19520,
+        "bit_size": 0,
+        "type": "struct capture_control *"
+      },
+      {
+        "name": "ptrace_message",
+        "byte_off": 2448,
+        "byte_off_hex": "0x990",
+        "bit_off": 19584,
+        "bit_size": 0,
+        "type": "unsigned long"
+      },
+      {
+        "name": "last_siginfo",
+        "byte_off": 2456,
+        "byte_off_hex": "0x998",
+        "bit_off": 19648,
+        "bit_size": 0,
+        "type": "kernel_siginfo_t *"
+      },
+      {
+        "name": "ioac",
+        "byte_off": 2464,
+        "byte_off_hex": "0x9a0",
+        "bit_off": 19712,
+        "bit_size": 0,
+        "type": "struct task_io_accounting"
+      },
+      {
+        "name": "psi_flags",
+        "byte_off": 2528,
+        "byte_off_hex": "0x9e0",
+        "bit_off": 20224,
+        "bit_size": 0,
+        "type": "unsigned int"
+      },
+      {
+        "name": "acct_rss_mem1",
+        "byte_off": 2536,
+        "byte_off_hex": "0x9e8",
+        "bit_off": 20288,
+        "bit_size": 0,
+        "type": "u64"
+      },
+      {
+        "name": "acct_vm_mem1",
+        "byte_off": 2544,
+        "byte_off_hex": "0x9f0",
+        "bit_off": 20352,
+        "bit_size": 0,
+        "type": "u64"
+      },
+      {
+        "name": "acct_timexpd",
+        "byte_off": 2552,
+        "byte_off_hex": "0x9f8",
+        "bit_off": 20416,
+        "bit_size": 0,
+        "type": "u64"
+      },
+      {
+        "name": "mems_allowed",
+        "byte_off": 2560,
+        "byte_off_hex": "0xa00",
+        "bit_off": 20480,
+        "bit_size": 0,
+        "type": "nodemask_t"
+      },
+      {
+        "name": "mems_allowed_seq",
+        "byte_off": 2568,
+        "byte_off_hex": "0xa08",
+        "bit_off": 20544,
+        "bit_size": 0,
+        "type": "seqcount_spinlock_t"
+      },
+      {
+        "name": "cpuset_mem_spread_rotor",
+        "byte_off": 2572,
+        "byte_off_hex": "0xa0c",
+        "bit_off": 20576,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "cpuset_slab_spread_rotor",
+        "byte_off": 2576,
+        "byte_off_hex": "0xa10",
+        "bit_off": 20608,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "cgroups",
+        "byte_off": 2584,
+        "byte_off_hex": "0xa18",
+        "bit_off": 20672,
+        "bit_size": 0,
+        "type": "struct css_set *"
+      },
+      {
+        "name": "cg_list",
+        "byte_off": 2592,
+        "byte_off_hex": "0xa20",
+        "bit_off": 20736,
+        "bit_size": 0,
+        "type": "struct list_head"
+      },
+      {
+        "name": "robust_list",
+        "byte_off": 2608,
+        "byte_off_hex": "0xa30",
+        "bit_off": 20864,
+        "bit_size": 0,
+        "type": "user *"
+      },
+      {
+        "name": "compat_robust_list",
+        "byte_off": 2616,
+        "byte_off_hex": "0xa38",
+        "bit_off": 20928,
+        "bit_size": 0,
+        "type": "user *"
+      },
+      {
+        "name": "pi_state_list",
+        "byte_off": 2624,
+        "byte_off_hex": "0xa40",
+        "bit_off": 20992,
+        "bit_size": 0,
+        "type": "struct list_head"
+      },
+      {
+        "name": "pi_state_cache",
+        "byte_off": 2640,
+        "byte_off_hex": "0xa50",
+        "bit_off": 21120,
+        "bit_size": 0,
+        "type": "struct futex_pi_state *"
+      },
+      {
+        "name": "futex_exit_mutex",
+        "byte_off": 2648,
+        "byte_off_hex": "0xa58",
+        "bit_off": 21184,
+        "bit_size": 0,
+        "type": "struct mutex"
+      },
+      {
+        "name": "futex_state",
+        "byte_off": 2696,
+        "byte_off_hex": "0xa88",
+        "bit_off": 21568,
+        "bit_size": 0,
+        "type": "unsigned int"
+      },
+      {
+        "name": "perf_event_ctxp",
+        "byte_off": 2704,
+        "byte_off_hex": "0xa90",
+        "bit_off": 21632,
+        "bit_size": 0,
+        "type": "struct perf_event_context *[2]"
+      },
+      {
+        "name": "perf_event_mutex",
+        "byte_off": 2720,
+        "byte_off_hex": "0xaa0",
+        "bit_off": 21760,
+        "bit_size": 0,
+        "type": "struct mutex"
+      },
+      {
+        "name": "perf_event_list",
+        "byte_off": 2768,
+        "byte_off_hex": "0xad0",
+        "bit_off": 22144,
+        "bit_size": 0,
+        "type": "struct list_head"
+      },
+      {
+        "name": "tlb_ubc",
+        "byte_off": 2784,
+        "byte_off_hex": "0xae0",
+        "bit_off": 22272,
+        "bit_size": 0,
+        "type": "struct tlbflush_unmap_batch"
+      },
+      {
+        "name": "",
+        "byte_off": 2784,
+        "byte_off_hex": "0xae0",
+        "bit_off": 22272,
+        "bit_size": 0,
+        "type": "union "
+      },
+      {
+        "name": "splice_pipe",
+        "byte_off": 2800,
+        "byte_off_hex": "0xaf0",
+        "bit_off": 22400,
+        "bit_size": 0,
+        "type": "struct pipe_inode_info *"
+      },
+      {
+        "name": "task_frag",
+        "byte_off": 2808,
+        "byte_off_hex": "0xaf8",
+        "bit_off": 22464,
+        "bit_size": 0,
+        "type": "struct page_frag"
+      },
+      {
+        "name": "nr_dirtied",
+        "byte_off": 2824,
+        "byte_off_hex": "0xb08",
+        "bit_off": 22592,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "nr_dirtied_pause",
+        "byte_off": 2828,
+        "byte_off_hex": "0xb0c",
+        "bit_off": 22624,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "dirty_paused_when",
+        "byte_off": 2832,
+        "byte_off_hex": "0xb10",
+        "bit_off": 22656,
+        "bit_size": 0,
+        "type": "unsigned long"
+      },
+      {
+        "name": "timer_slack_ns",
+        "byte_off": 2840,
+        "byte_off_hex": "0xb18",
+        "bit_off": 22720,
+        "bit_size": 0,
+        "type": "u64"
+      },
+      {
+        "name": "default_timer_slack_ns",
+        "byte_off": 2848,
+        "byte_off_hex": "0xb20",
+        "bit_off": 22784,
+        "bit_size": 0,
+        "type": "u64"
+      },
+      {
+        "name": "kunit_test",
+        "byte_off": 2856,
+        "byte_off_hex": "0xb28",
+        "bit_off": 22848,
+        "bit_size": 0,
+        "type": "struct kunit *"
+      },
+      {
+        "name": "trace_recursion",
+        "byte_off": 2864,
+        "byte_off_hex": "0xb30",
+        "bit_off": 22912,
+        "bit_size": 0,
+        "type": "unsigned long"
+      },
+      {
+        "name": "memcg_in_oom",
+        "byte_off": 2872,
+        "byte_off_hex": "0xb38",
+        "bit_off": 22976,
+        "bit_size": 0,
+        "type": "struct mem_cgroup *"
+      },
+      {
+        "name": "memcg_oom_gfp_mask",
+        "byte_off": 2880,
+        "byte_off_hex": "0xb40",
+        "bit_off": 23040,
+        "bit_size": 0,
+        "type": "gfp_t"
+      },
+      {
+        "name": "memcg_oom_order",
+        "byte_off": 2884,
+        "byte_off_hex": "0xb44",
+        "bit_off": 23072,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "memcg_nr_pages_over_high",
+        "byte_off": 2888,
+        "byte_off_hex": "0xb48",
+        "bit_off": 23104,
+        "bit_size": 0,
+        "type": "unsigned int"
+      },
+      {
+        "name": "active_memcg",
+        "byte_off": 2896,
+        "byte_off_hex": "0xb50",
+        "bit_off": 23168,
+        "bit_size": 0,
+        "type": "struct mem_cgroup *"
+      },
+      {
+        "name": "throttle_queue",
+        "byte_off": 2904,
+        "byte_off_hex": "0xb58",
+        "bit_off": 23232,
+        "bit_size": 0,
+        "type": "struct request_queue *"
+      },
+      {
+        "name": "utask",
+        "byte_off": 2912,
+        "byte_off_hex": "0xb60",
+        "bit_off": 23296,
+        "bit_size": 0,
+        "type": "struct uprobe_task *"
+      },
+      {
+        "name": "kmap_ctrl",
+        "byte_off": 2920,
+        "byte_off_hex": "0xb68",
+        "bit_off": 23360,
+        "bit_size": 0,
+        "type": "struct kmap_ctrl"
+      },
+      {
+        "name": "pagefault_disabled",
+        "byte_off": 2920,
+        "byte_off_hex": "0xb68",
+        "bit_off": 23360,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "oom_reaper_list",
+        "byte_off": 2928,
+        "byte_off_hex": "0xb70",
+        "bit_off": 23424,
+        "bit_size": 0,
+        "type": "struct task_struct *"
+      },
+      {
+        "name": "oom_reaper_timer",
+        "byte_off": 2936,
+        "byte_off_hex": "0xb78",
+        "bit_off": 23488,
+        "bit_size": 0,
+        "type": "struct timer_list"
+      },
+      {
+        "name": "stack_vm_area",
+        "byte_off": 2992,
+        "byte_off_hex": "0xbb0",
+        "bit_off": 23936,
+        "bit_size": 0,
+        "type": "struct vm_struct *"
+      },
+      {
+        "name": "stack_refcount",
+        "byte_off": 3000,
+        "byte_off_hex": "0xbb8",
+        "bit_off": 24000,
+        "bit_size": 0,
+        "type": "refcount_t"
+      },
+      {
+        "name": "security",
+        "byte_off": 3008,
+        "byte_off_hex": "0xbc0",
+        "bit_off": 24064,
+        "bit_size": 0,
+        "type": "void *"
+      },
+      {
+        "name": "bpf_storage",
+        "byte_off": 3016,
+        "byte_off_hex": "0xbc8",
+        "bit_off": 24128,
+        "bit_size": 0,
+        "type": "struct bpf_local_storage *"
+      },
+      {
+        "name": "bpf_ctx",
+        "byte_off": 3024,
+        "byte_off_hex": "0xbd0",
+        "bit_off": 24192,
+        "bit_size": 0,
+        "type": "struct bpf_run_ctx *"
+      },
+      {
+        "name": "android_vendor_data1",
+        "byte_off": 3032,
+        "byte_off_hex": "0xbd8",
+        "bit_off": 24256,
+        "bit_size": 0,
+        "type": "u64[64]"
+      },
+      {
+        "name": "android_oem_data1",
+        "byte_off": 3544,
+        "byte_off_hex": "0xdd8",
+        "bit_off": 28352,
+        "bit_size": 0,
+        "type": "u64[6]"
+      },
+      {
+        "name": "kretprobe_instances",
+        "byte_off": 3592,
+        "byte_off_hex": "0xe08",
+        "bit_off": 28736,
+        "bit_size": 0,
+        "type": "struct llist_head"
+      },
+      {
+        "name": "",
+        "byte_off": 3600,
+        "byte_off_hex": "0xe10",
+        "bit_off": 28800,
+        "bit_size": 0,
+        "type": "union "
+      },
+      {
+        "name": "android_kabi_reserved2",
+        "byte_off": 3608,
+        "byte_off_hex": "0xe18",
+        "bit_off": 28864,
+        "bit_size": 0,
+        "type": "u64"
+      },
+      {
+        "name": "android_kabi_reserved3",
+        "byte_off": 3616,
+        "byte_off_hex": "0xe20",
+        "bit_off": 28928,
+        "bit_size": 0,
+        "type": "u64"
+      },
+      {
+        "name": "android_kabi_reserved4",
+        "byte_off": 3624,
+        "byte_off_hex": "0xe28",
+        "bit_off": 28992,
+        "bit_size": 0,
+        "type": "u64"
+      },
+      {
+        "name": "android_kabi_reserved5",
+        "byte_off": 3632,
+        "byte_off_hex": "0xe30",
+        "bit_off": 29056,
+        "bit_size": 0,
+        "type": "u64"
+      },
+      {
+        "name": "android_kabi_reserved6",
+        "byte_off": 3640,
+        "byte_off_hex": "0xe38",
+        "bit_off": 29120,
+        "bit_size": 0,
+        "type": "u64"
+      },
+      {
+        "name": "android_kabi_reserved7",
+        "byte_off": 3648,
+        "byte_off_hex": "0xe40",
+        "bit_off": 29184,
+        "bit_size": 0,
+        "type": "u64"
+      },
+      {
+        "name": "android_kabi_reserved8",
+        "byte_off": 3656,
+        "byte_off_hex": "0xe48",
+        "bit_off": 29248,
+        "bit_size": 0,
+        "type": "u64"
+      },
+      {
+        "name": "thread",
+        "byte_off": 3664,
+        "byte_off_hex": "0xe50",
+        "bit_off": 29312,
+        "bit_size": 0,
+        "type": "struct thread_struct"
+      }
+    ]
+  },
+  {
+    "struct": "rt_mutex_waiter",
+    "size": 88,
+    "size_hex": "0x58",
+    "members": [
+      {
+        "name": "tree_entry",
+        "byte_off": 0,
+        "byte_off_hex": "0x0",
+        "bit_off": 0,
+        "bit_size": 0,
+        "type": "struct rb_node"
+      },
+      {
+        "name": "pi_tree_entry",
+        "byte_off": 24,
+        "byte_off_hex": "0x18",
+        "bit_off": 192,
+        "bit_size": 0,
+        "type": "struct rb_node"
+      },
+      {
+        "name": "task",
+        "byte_off": 48,
+        "byte_off_hex": "0x30",
+        "bit_off": 384,
+        "bit_size": 0,
+        "type": "struct task_struct *"
+      },
+      {
+        "name": "lock",
+        "byte_off": 56,
+        "byte_off_hex": "0x38",
+        "bit_off": 448,
+        "bit_size": 0,
+        "type": "struct rt_mutex_base *"
+      },
+      {
+        "name": "wake_state",
+        "byte_off": 64,
+        "byte_off_hex": "0x40",
+        "bit_off": 512,
+        "bit_size": 0,
+        "type": "unsigned int"
+      },
+      {
+        "name": "prio",
+        "byte_off": 68,
+        "byte_off_hex": "0x44",
+        "bit_off": 544,
+        "bit_size": 0,
+        "type": "int"
+      },
+      {
+        "name": "deadline",
+        "byte_off": 72,
+        "byte_off_hex": "0x48",
+        "bit_off": 576,
+        "bit_size": 0,
+        "type": "u64"
+      },
+      {
+        "name": "ww_ctx",
+        "byte_off": 80,
+        "byte_off_hex": "0x50",
+        "bit_off": 640,
+        "bit_size": 0,
+        "type": "struct ww_acquire_ctx *"
+      }
+    ]
+  }
+]

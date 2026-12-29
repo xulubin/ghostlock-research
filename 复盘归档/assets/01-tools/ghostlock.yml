@@ -1,0 +1,33 @@
+# P011_43499 / CVE-2026-43499 (GhostLock) 专用 conda 环境
+#
+# 创建：
+#   conda env create -f envs/ghostlock.yml
+# 更新：
+#   conda env update -f envs/ghostlock.yml --prune
+# 激活：
+#   conda activate ghostlock
+#
+name: ghostlock
+# 直接用镜像 URL 而非频道名：本机 .condarc 把 `conda-forge` 重定向到 USTC 镜像，
+# 该镜像在本次创建时不可达；写成完整 URL 可绕过 custom_channels 重写。
+# 若你的网络可直连官方，把下面两行换回 `conda-forge` 即可。
+channels:
+  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge
+  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
+dependencies:
+  - python=3.12
+  - pip
+  # BTF / ELF / flat Image 解析
+  - pyelftools>=0.31
+  # 反汇编（kernel Image、preload.so gadget 搜索）
+  - capstone>=5.0
+  # 脚本输出与 HTTP
+  - rich
+  - requests
+  - pyyaml
+  - pip:
+      # 模拟执行（验证 ROP / gadget 语义）
+      # 注意：conda-forge 的 `unicorn` 是原生库（装到 Library/），Python 绑定必须走 pip
+      - unicorn>=2.1
+      # gadget 搜索（ROP chain 构造）
+      - ropgadget>=7.4
