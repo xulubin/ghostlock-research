@@ -118,17 +118,17 @@ official/<kernel-release>.bin                            5df3702842cb0e73c9f25f6
 
 ```cmd
 :: directory and file count
-dir /s /b 复盘归档\assets | find /c /v ""
+dir /s /b retrospective-archive\assets | find /c /v ""
 
 :: three-way GLK1 match
-certutil -hashfile 复盘归档\assets\03-profile\houji-tcp.bin SHA256
-certutil -hashfile 复盘归档\assets\03-profile\official\<kernel-release>.bin SHA256
+certutil -hashfile retrospective-archive\assets\03-profile\houji-tcp.bin SHA256
+certutil -hashfile retrospective-archive\assets\03-profile\official\<kernel-release>.bin SHA256
 
 :: tools available
 conda activate ghostlock
-python 复盘归档\assets\01-tools\btf_dump.py --selftest
-python 复盘归档\assets\01-tools\kallsyms_offsets.py --selftest
-python 复盘归档\assets\01-tools\glk1_make.py --dump 复盘归档\assets\03-profile\houji-tcp.bin
+python retrospective-archive\assets\01-tools\btf_dump.py --selftest
+python retrospective-archive\assets\01-tools\kallsyms_offsets.py --selftest
+python retrospective-archive\assets\01-tools\glk1_make.py --dump retrospective-archive\assets\03-profile\houji-tcp.bin
 ```
 
 ---
@@ -152,7 +152,7 @@ python 复盘归档\assets\01-tools\glk1_make.py --dump 复盘归档\assets\03-p
 | `ghostlock-extract-windows-x86_64.exe` | 3,782,144 B | root dir | Can be re-downloaded (hash recorded) |
 | `ghostlock-app/` (upstream source) | — | root dir | Can be re-cloned from GitHub (567 commits) |
 | `DL/ondk-r30.1/` (NDK) | — | `DL/` | Large, can be re-downloaded |
-| `04-reports/` (8 first-hand reports) | ~74 KB | root dir | **Not copied again**; fully referenced by the `复盘归档/` documents |
+| `04-reports/` (8 first-hand reports) | ~74 KB | root dir | **Not copied again**; fully referenced by the `retrospective-archive/` documents |
 
 > ⚠️ **The only "irreproducible" items** are the real-device `kallsyms.txt` and `vmlinux.btf` in `root-2026-10-11/` —
 > their readability comes from the SELinux Permissive window created by the exploit,

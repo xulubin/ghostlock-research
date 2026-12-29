@@ -13,4 +13,4 @@ Thumbs.db
 procmon_logs/
 
 # Sanitized logs with machine-specific paths (published)
-!复盘归档/assets/05-logs/*.log
+!retrospective-archive/assets/05-logs/*.log
