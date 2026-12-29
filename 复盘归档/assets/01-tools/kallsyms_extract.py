@@ -1,26 +1,27 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-kallsyms_extract.py — 从裸 arm64 Image 独立恢复内嵌 kallsyms 表
+kallsyms_extract.py — recover the embedded kallsyms table independently from a raw arm64 Image
 
-为什么需要它：
-  适配所需的 A 类偏移（符号相对 _text 的偏移）在无 root 设备上读不到
-  /proc/kallsyms，但**内嵌在镜像里**。本项目已有一个 Rust 实现
-  (ghostlock-app/tools/extract_rs)，本脚本是**独立重写**，用于三方对账。
+Why this is needed:
+  The Class A offsets needed for adaptation (symbol offsets relative to _text) cannot be read
+  from /proc/kallsyms on a non-root device, but they are **embedded in the image**. The project
+  already has a Rust implementation (ghostlock-app/tools/extract_rs); this script is an
+  **independent rewrite** used for three-way reconciliation.
 
-镜像内布局（6.1 arm64 / CONFIG_KALLSYMS_BASE_RELATIVE=y，**本机镜像实测确认**）：
-    [kallsyms_offsets       : N × s32]
-    [kallsyms_relative_base : u64]        <- 紧邻 num_syms 之前
+Layout in the image (6.1 arm64 / CONFIG_KALLSYMS_BASE_RELATIVE=y, **verified on-device with this image**):
+    [kallsyms_offsets       : N x s32]
+    [kallsyms_relative_base : u64]        <- immediately before num_syms
     [kallsyms_num_syms      : u32]
-    [4 字节填充]
-    [kallsyms_names         : 变长]
-    [kallsyms_markers       : u32 × (N/256+1)]
-    [kallsyms_token_table   : 256 个 NUL 结尾串]
-    [kallsyms_token_index   : 256 × u16]
+    [4 bytes padding]
+    [kallsyms_names         : variable length]
+    [kallsyms_markers       : u32 x (N/256+1)]
+    [kallsyms_token_table   : 256 NUL-terminated strings]
+    [kallsyms_token_index   : 256 x u16]
 
-  addr(i) = relative_base + offsets[i]   （offsets[i] < 0 时为绝对地址 -offsets[i]）
+  addr(i) = relative_base + offsets[i]   (when offsets[i] < 0, it is the absolute address -offsets[i])
 
-用法：
+Usage:
     python kallsyms_extract.py <Image> --out kallsyms.txt
     python kallsyms_extract.py <Image> --check
 """
@@ -31,12 +32,12 @@ import struct
 import sys
 from pathlib import Path
 
-# 由官方提取器 json 得到的期望偏移，用于交叉校验（--expect 可覆盖）
-# 注意：键必须是**真实符号名**，不是 profile 里的字段名。
-#   profile.selinux_enforcing   -> 符号 selinux_state
-#   profile.slide_nfulnl_logger -> 符号 nfulnl_logger
-#   profile.slide_boot_id       -> 符号 sysctl_bootid
-#   profile.slide_loggers_0_1   -> 符号 loggers + 8（名字里的 0_1 表示 &loggers[1]）
+# Expected offsets taken from the official extractor JSON, used for cross-checking (--expect can override)
+# Note: keys must be **real symbol names**, not the field names in the profile.
+#   profile.selinux_enforcing   -> symbol selinux_state
+#   profile.slide_nfulnl_logger -> symbol nfulnl_logger
+#   profile.slide_boot_id       -> symbol sysctl_bootid
+#   profile.slide_loggers_0_1   -> symbol loggers + 8 (the 0_1 in the name means &loggers[1])
 EXPECT = {
     "init_task": 33420800,
     "init_cred": 33495656,
@@ -51,7 +52,7 @@ EXPECT = {
 
 
 def mono(img: bytes, pos: int, count: int) -> tuple[int, int] | None:
-    """判定 [pos, pos+4*count) 是否为非递减 s32 序列。返回 (first, last)。"""
+    """Check whether [pos, pos+4*count) is a non-decreasing s32 sequence. Returns (first, last)."""
     if pos < 0 or count <= 0 or pos + 4 * count > len(img):
         return None
     prev = -1
@@ -73,14 +74,14 @@ def s32(img: bytes, pos: int) -> int:
 
 
 def locate(img: bytes, nmin=20000, nmax=400000):
-    """以 kallsyms_relative_base 为锚点定位 kallsyms 表。
+    """Locate the kallsyms table using kallsyms_relative_base as the anchor.
 
-    布局： [offsets N×s32][relative_base u64][num_syms u32][4 字节 0][names…]
-    relative_base 是 `0xffffffc0_xxxxxxxx` 且 8 字节对齐 —— 用其低 4 字节
-    `c0 ff ff ff` 做快速筛选，再用"offsets 单调非减"做强校验。
+    Layout: [offsets N x s32][relative_base u64][num_syms u32][4 bytes of 0][names...]
+    relative_base is `0xffffffc0_xxxxxxxx` and 8-byte aligned -- use its low 4 bytes
+    `c0 ff ff ff` for a quick filter, then use "offsets monotonically non-decreasing" as a strong check.
 
-    注：不能拿 `u32 + 00000000` 当锚点 —— num_syms 的高字节往往本身就是 0，
-    零 run 会向前延伸，导致锚点错位（本文件早期版本的 bug）。
+    Note: you cannot use `u32 + 00000000` as the anchor -- the high byte of num_syms is often itself 0,
+    so the zero run extends backwards and misaligns the anchor (a bug in early versions of this file).
     """
     marker = b"\xc0\xff\xff\xff"
     i = 0
@@ -117,7 +118,7 @@ def locate(img: bytes, nmin=20000, nmax=400000):
 
 
 def find_token_index(img: bytes, start: int, limit: int = (8 << 20)):
-    """u16[256]，index[0]==0、非递减、最大值 <4096。"""
+    """u16[256], index[0]==0, non-decreasing, max value <4096."""
     end = min(len(img) - 512, start + limit)
     pos = start
     while pos < end:
@@ -128,7 +129,7 @@ def find_token_index(img: bytes, start: int, limit: int = (8 << 20)):
         ok = True
         for i in range(1, 256):
             v = struct.unpack_from("<H", img, pos + 2 * i)[0]
-            if v <= prev or v > 4096:      # 必须**严格**递增（每个 token 至少 1 字节）
+            if v <= prev or v > 4096:      # must be **strictly** increasing (each token is at least 1 byte)
                 ok = False
                 break
             prev = v
@@ -177,24 +178,24 @@ def decode(img: bytes, tab, toks):
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="从 arm64 Image 恢复内嵌 kallsyms")
+    ap = argparse.ArgumentParser(description="Recover embedded kallsyms from an arm64 Image")
     ap.add_argument("image")
-    ap.add_argument("--out", help="输出 kallsyms 文本（addr type name）")
-    ap.add_argument("--expect", help="JSON：{符号: 期望偏移}")
+    ap.add_argument("--out", help="output kallsyms text (addr type name)")
+    ap.add_argument("--expect", help="JSON: {symbol: expected offset}")
     args = ap.parse_args()
 
     img = Path(args.image).read_bytes()
-    print(f"[*] Image = {len(img)} 字节")
+    print(f"[*] Image = {len(img)} bytes")
 
     tab = locate(img)
     if not tab:
-        print("[-] 未能定位 kallsyms 表")
+        print("[-] failed to locate the kallsyms table")
         return 1
     print(f"[+] num_syms={tab['n']} @0x{tab['num_syms_pos']:x}  offsets @0x{tab['offsets_pos']:x}  "
-          f"relative_base=0x{tab['rel_base']:x}  首/末偏移={tab['first']}/0x{tab['last']:x}")
+          f"relative_base=0x{tab['rel_base']:x}  first/last offset={tab['first']}/0x{tab['last']:x}")
 
     idx_pos, ts, toks, scan = None, None, None, tab["names_pos"]
-    for _ in range(64):                    # 逐个候选试，直到 token_table 自洽
+    for _ in range(64):                    # try candidates one by one until token_table is self-consistent
         cand = find_token_index(img, scan)
         if cand is None:
             break
@@ -204,42 +205,42 @@ def main() -> int:
             break
         scan = cand + 2
     if idx_pos is None:
-        print("[-] 未找到自洽的 token_table / token_index")
+        print("[-] no self-consistent token_table / token_index found")
         return 1
     print(f"[+] token_table @0x{ts:x}  token_index @0x{idx_pos:x}")
 
     syms = decode(img, tab, toks)
-    print(f"[+] 解出 {len(syms)} 个符号")
+    print(f"[+] decoded {len(syms)} symbols")
 
     base = next((a for a, n, _ in syms if n == "_text"), None)
     if base is None:
         base = min(a for a, _, _ in syms)
-        print("[!] 未找到 _text，以最小地址为基准")
+        print("[!] _text not found, using the minimum address as the base")
     print(f"[+] _text = 0x{base:x}")
 
     want = dict(EXPECT)
     if args.expect:
         import json
         want = json.loads(Path(args.expect).read_text(encoding="utf-8"))
-    print(f"\n{'符号':<24}{'本工具偏移':>14}{'期望偏移':>14}   一致")
+    print(f"\n{'symbol':<24}{'this tool':>14}{'expected':>14}   match")
     ok = bad = 0
     for k, v in want.items():
         got = next((a - base for a, n, _ in syms if n == k), None)
         if got is None:
-            print(f"{k:<24}{'未找到':>14}{v:>14}   --")
+            print(f"{k:<24}{'not found':>14}{v:>14}   --")
             bad += 1
             continue
         same = got == v
         ok += same
         bad += (not same)
-        print(f"{k:<24}{got:>14}{v:>14}   {'OK' if same else '<<< 不一致'}")
-    print(f"\n一致 {ok} / 不一致 {bad}")
+        print(f"{k:<24}{got:>14}{v:>14}   {'OK' if same else '<<< MISMATCH'}")
+    print(f"\nmatch {ok} / mismatch {bad}")
 
     if args.out:
         with open(args.out, "w", encoding="utf-8") as f:
             for addr, name, typ in syms:
                 f.write(f"{addr:016x} {typ} {name}\n")
-        print(f"[+] 已写出 {args.out}（{len(syms)} 行）")
+        print(f"[+] wrote {args.out} ({len(syms)} lines)")
     return 0 if bad == 0 else 2
 
 

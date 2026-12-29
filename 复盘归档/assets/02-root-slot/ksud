@@ -1,15 +1,16 @@
 #!/system/bin/sh
 # ============================================================================
-#  /data/local/tmp/ksud   —— 不是 KernelSU 的 ksud
+#  /data/local/tmp/ksud   -- NOT KernelSU's ksud
 #
-#  用途：GhostLock 的 root 脚本以 **uid 0** 执行它的第一优先级路径：
-#      KSUD="$HOME_DIR/ksud"          # 即 /data/local/tmp/ksud
+#  Purpose: the first-priority path the GhostLock root script executes as **uid 0**:
+#      KSUD="$HOME_DIR/ksud"          # i.e. /data/local/tmp/ksud
 #      ...
 #      "$KSUD" late-load --kmi "$KMI" --allow-shell
 #
-#  行为：**只读取证**。不写系统文件、不装模块、不改任何持久化状态。
-#        唯一的 sysctl 触碰是 kptr_restrict（且读完立即恢复原值）。
-#        全部产出落在 /data/local/tmp 下，属临时目录，重启即无。
+#  Behavior: **evidence collection only**. Does not write system files, install modules,
+#            or change any persistent state. The only sysctl touched is kptr_restrict
+#            (and it is restored immediately after reading).
+#            All output goes under /data/local/tmp, a temporary directory that is gone after reboot.
 # ============================================================================
 D=/data/local/tmp
 P="$D/.gl_proof"
@@ -43,8 +44,9 @@ echo "[gl] root slot executed as uid=$(id -u); evidence -> $P.*"
   ls -l /dev/block/by-name/ 2>&1
 } >"$LOG" 2>&1
 
-# --- kallsyms：uid 0 且 kptr_restrict=2 时地址仍可能被抹零（该值为 2 时对
-#     CAP_SYSLOG 也隐藏）。此时临时置 0 读取，**读完立刻恢复原值**。
+# --- kallsyms: as uid 0 with kptr_restrict=2 the addresses may still be zeroed (at value 2 they are
+#     hidden even from CAP_SYSLOG). In that case temporarily set it to 0, read, then **restore the
+#     original value immediately**.
 cat /proc/kallsyms >"$P.kallsyms.raw" 2>/dev/null
 FIRST=$(head -1 "$P.kallsyms.raw" 2>/dev/null | cut -d' ' -f1)
 if [ "$FIRST" = "0000000000000000" ]; then

@@ -1,130 +1,130 @@
-# assets 清单
+# assets manifest
 
-> 归档**资产副本**（可独立带走的文件）。
-> 大文件（镜像/巨型 kallsyms/BTF/上游源码/样本）**不重复复制**，原位另见 §4。
+> Archive **asset copies** (files you can take away on their own).
+> Large files (images / giant kallsyms / BTF / upstream source / samples) are **not copied**; see §4 for their original locations.
 
 ---
 
-## 1. 目录结构
+## 1. Directory layout
 
 ```
 assets/
-├── 00-sources/    外部资料原文（E1–E4）
-├── 01-tools/      自研脚本 + conda 环境定义
-├── 02-root-slot/  root 槽脚本（含一键还原）
-├── 03-profile/    GLK1 二进制 + 本机相关 HOCON
-├── 04-offsets/    偏移数据（本项目产出 + 官方提取器产出）
-├── 05-logs/       关键日志（官方判定 / root 取证 / 运行日志）
-└── 06-recon/      只读侦察快照
+├── 00-sources/    External source material (E1–E4)
+├── 01-tools/      Custom scripts + conda environment definition
+├── 02-root-slot/  Root-slot scripts (incl. one-shot revert)
+├── 03-profile/    GLK1 binaries + device-specific HOCON
+├── 04-offsets/    Offset data (this project's output + official extractor output)
+├── 05-logs/       Key logs (official verdict / root forensics / run logs)
+└── 06-recon/      Read-only recon snapshots
 ```
 
 ---
 
-## 2. 逐目录内容
+## 2. Contents by directory
 
-### 2.1 `00-sources/` — 外部资料（E1–E4）
+### 2.1 `00-sources/` — external material (E1–E4)
 
-| 文件 | 大小 |
+| File | Size |
 |---|---|
 | `CVE-2026-43499 — IonStack part II GhostLock, a 15-year rtmutex/futex-PI stack use-after-free, from unprivileged syscalls to root.md` | 7,112 B |
 | `CVE-2026-43499（GhostLock）深度分析——你的手机还安全吗？ - 大侠阿木博客.md` | 10,880 B |
 | `GhostLock（CVE-2026-43499）Linux内核futex子系统15年潜伏的栈UAF提权漏洞深度拆解 - 0xfisher - 博客园.md` | 33,004 B |
 | `原创一加ACE5至尊版 kernel 6.6.89尝试利用GhostLock IonStack 进行root提权-…看雪…md` | 22,788 B |
 
-> 官方 NebuSec Part II（E5）为在线拉取，未落盘。
+> The official NebuSec Part II (E5) was fetched online and not saved to disk.
 
-### 2.2 `01-tools/` — 自研工具（10 个脚本 + 环境）
+### 2.2 `01-tools/` — custom tools (10 scripts + environment)
 
-| 文件 | 大小 | 用途 |
+| File | Size | Purpose |
 |---|---|---|
-| `common.py` | 4.5 KB | 共用工具（路径 / adb 封装 / 输出） |
-| `recon_pull.py` | 5.9 KB | 真机侦察采集 |
-| `btf_dump.py` | 12.6 KB | 纯 Python BTF 解析（**B 类偏移**） |
-| `kallsyms_offsets.py` | 6.5 KB | kallsyms → **A 类偏移** |
-| `kallsyms_extract.py` | 8.7 KB | 从裸 arm64 Image 恢复内嵌 kallsyms |
-| `ota_extract.py` | 13.9 KB | OTA zip **按需**提取分区镜像 |
-| `glk1_make.py` | 19.8 KB | HOCON → **GLK1 二进制** |
-| `glsh.py` | 8.2 KB | **root shell 客户端 + 一键还原** |
-| `dl_resume.py` | 5.1 KB | 可续传多镜像下载 |
-| `run_all.py` | 2.4 KB | 流水线编排 |
-| `ghostlock.yml` | — | conda 环境定义（清华 TUNA 镜像） |
+| `common.py` | 4.5 KB | Shared utilities (paths / adb wrapper / output) |
+| `recon_pull.py` | 5.9 KB | On-device recon collection |
+| `btf_dump.py` | 12.6 KB | Pure-Python BTF parser (**class-B offsets**) |
+| `kallsyms_offsets.py` | 6.5 KB | kallsyms → **class-A offsets** |
+| `kallsyms_extract.py` | 8.7 KB | Recover embedded kallsyms from a raw arm64 Image |
+| `ota_extract.py` | 13.9 KB | **On-demand** extraction of partition images from an OTA zip |
+| `glk1_make.py` | 19.8 KB | HOCON → **GLK1 binary** |
+| `glsh.py` | 8.2 KB | **Root shell client + one-shot revert** |
+| `dl_resume.py` | 5.1 KB | Resumable multi-image download |
+| `run_all.py` | 2.4 KB | Pipeline orchestration |
+| `ghostlock.yml` | — | conda environment definition (TUNA mirror) |
 
-### 2.3 `02-root-slot/` — root 槽
+### 2.3 `02-root-slot/` — root slot
 
-| 文件 | 大小 | 说明 |
+| File | Size | Notes |
 |---|---|---|
-| `ksud-resident` | 4,614 B | **定稿**：常驻 root shell + 内置一键还原（推荐） |
-| `ksud` | 2,660 B | 旧版：只读取证（抓真实 kallsyms/BTF/iomem） |
-| `revert.sh` | — | 从 `ksud-resident` 抽出的还原脚本（独立副本） |
-| `glcmd.sh` | 461 B | 示范命令脚本 |
+| `ksud-resident` | 4,614 B | **Final**: resident root shell + built-in one-shot revert (recommended) |
+| `ksud` | 2,660 B | Old version: read-only forensics (grab real kallsyms/BTF/iomem) |
+| `revert.sh` | — | Revert script extracted from `ksud-resident` (standalone copy) |
+| `glcmd.sh` | 461 B | Demo command script |
 
-> **部署**：`adb push ksud-resident /data/local/tmp/ksud` + `chmod 755` + `sh -n` 语法检查。
+> **Deploy**: `adb push ksud-resident /data/local/tmp/ksud` + `chmod 755` + `sh -n` syntax check.
 
-### 2.4 `03-profile/` — GLK1 与 HOCON
+### 2.4 `03-profile/` — GLK1 and HOCON
 
-| 文件 | 大小 | 说明 |
+| File | Size | Notes |
 |---|---|---|
-| `houji-tcp.bin` | 1,903 B | **本项目生成**（主路由 `tcp_zerocopy`） |
-| `houji-select.bin` | 1,914 B | 本项目生成（备用路由 `select_stack`） |
-| `corrupt.bin` | 1,903 B | 零风险空跑用的坏 profile |
-| `official/6.1.118-android14-11-gca0ef6d17716-ab13624819.bin` | 1,903 B | **官方** GLK1 |
-| `houji-hocon/6.1.118-….conf` | — | 本机 kernel profile |
-| `houji-hocon/credential-6x.conf` | — | cred 模板 |
-| `houji-hocon/kernelsnitch-6x.conf` | — | KernelSnitch 调参 |
-| `houji-hocon/execution-tuning.conf` | — | 公共执行调参 |
-| `houji-hocon/execution-tcp-zerocopy.conf` | — | tcp 路由调参 |
-| `houji-hocon/execution-select-stack.conf` | — | select 路由调参 |
-| `houji-hocon/6.1-template.conf` | — | 6.1 模板 |
+| `houji-tcp.bin` | 1,903 B | **Generated by this project** (primary route `tcp_zerocopy`) |
+| `houji-select.bin` | 1,914 B | Generated by this project (fallback route `select_stack`) |
+| `corrupt.bin` | 1,903 B | Bad profile used for the zero-risk dry run |
+| `official/6.1.118-android14-11-gca0ef6d17716-ab13624819.bin` | 1,903 B | **Official** GLK1 |
+| `houji-hocon/6.1.118-….conf` | — | Device kernel profile |
+| `houji-hocon/credential-6x.conf` | — | cred template |
+| `houji-hocon/kernelsnitch-6x.conf` | — | KernelSnitch tuning |
+| `houji-hocon/execution-tuning.conf` | — | Shared execution tuning |
+| `houji-hocon/execution-tcp-zerocopy.conf` | — | tcp route tuning |
+| `houji-hocon/execution-select-stack.conf` | — | select route tuning |
+| `houji-hocon/6.1-template.conf` | — | 6.1 template |
 
-**★ 校验（本项目 vs 官方，字节级一致）**：
+**★ Check (this project vs official, byte-identical)**:
 ```
 houji-tcp.bin                                             5df3702842cb0e73c9f25f677563f373…
 official/6.1.118-android14-11-gca0ef6d17716-….bin         5df3702842cb0e73c9f25f677563f373…
 ```
 
-### 2.5 `04-offsets/` — 偏移数据
+### 2.5 `04-offsets/` — offset data
 
-| 文件 | 说明 |
+| File | Notes |
 |---|---|
-| `offsets_A_ours.json` | **本项目**自研 A 类偏移输出 |
-| `houji.conf` | 官方提取器产出 profile |
-| `houji.json` | 官方提取器 JSON（用于三方对账） |
-| `houji-analysis.conf` | 分析用 profile |
-| `btf_ours.json` | 本项目 BTF dump |
+| `offsets_A_ours.json` | **This project's** custom class-A offset output |
+| `houji.conf` | Profile produced by the official extractor |
+| `houji.json` | Official extractor JSON (used for the three-way cross-check) |
+| `houji-analysis.conf` | Analysis profile |
+| `btf_ours.json` | This project's BTF dump |
 
-### 2.6 `05-logs/` — 关键日志
+### 2.6 `05-logs/` — key logs
 
-| 文件 | 说明 |
+| File | Notes |
 |---|---|
-| `extract.log` | **官方提取器原始输出**（含"未修复"判定 + `loggers=` 值） |
-| `ksu.log` | exploit root 脚本日志 |
-| `ksud-run.txt` | uid 0 执行的全部取证输出（含 `/dev/block/by-name`） |
-| `cmdline.txt` | `/proc/cmdline`（提权前读不到） |
-| `iomem.txt` | 真实 `/proc/iomem` |
+| `extract.log` | **Raw official extractor output** (incl. the "not fixed" verdict + `loggers=` value) |
+| `ksu.log` | exploit root-script log |
+| `ksud-run.txt` | Full uid-0 forensic output (incl. `/dev/block/by-name`) |
+| `cmdline.txt` | `/proc/cmdline` (unreadable before privilege escalation) |
+| `iomem.txt` | Real `/proc/iomem` |
 
-### 2.7 `06-recon/` — 只读侦察快照
+### 2.7 `06-recon/` — read-only recon snapshots
 
-| 文件 | 大小 | 说明 |
+| File | Size | Notes |
 |---|---|---|
-| `props.txt` | — | 设备指纹 |
-| `kernel.config` | 208 KB | **7549 行运行内核配置** |
-| `config.gz` | 43 KB | `/proc/config.gz` 原件 |
-| `hardening.txt` | — | 加固快照 |
-| `boot_id.txt` / `selinux_enforce.txt` / `version.txt` | — | 读数 |
+| `props.txt` | — | Device fingerprint |
+| `kernel.config` | 208 KB | **7,549-line running kernel config** |
+| `config.gz` | 43 KB | Original `/proc/config.gz` |
+| `hardening.txt` | — | Hardening snapshot |
+| `boot_id.txt` / `selinux_enforce.txt` / `version.txt` | — | Readings |
 
 ---
 
-## 3. 完整性自查
+## 3. Integrity self-check
 
 ```cmd
-:: 目录与文件数
+:: directory and file count
 dir /s /b 复盘归档\assets | find /c /v ""
 
-:: GLK1 三方一致
+:: three-way GLK1 match
 certutil -hashfile 复盘归档\assets\03-profile\houji-tcp.bin SHA256
 certutil -hashfile 复盘归档\assets\03-profile\official\6.1.118-android14-11-gca0ef6d17716-ab13624819.bin SHA256
 
-:: 工具可用
+:: tools available
 conda activate ghostlock
 python 复盘归档\assets\01-tools\btf_dump.py --selftest
 python 复盘归档\assets\01-tools\kallsyms_offsets.py --selftest
@@ -133,38 +133,38 @@ python 复盘归档\assets\01-tools\glk1_make.py --dump 复盘归档\assets\03-p
 
 ---
 
-## 4. **未复制**的大文件（原位索引 + 原因）
+## 4. Large files **not copied** (original index + reason)
 
-| 文件 | 大小 | 原位 | 未复制原因 |
+| File | Size | Original location | Reason not copied |
 |---|---|---|---|
-| `boot.img` | 100,663,296 B | `03-artifacts/rom/` | 体积大；且可从 OTA 按需重取 |
-| `Image` | 35,363,328 B | `03-artifacts/rom/` | 同上（可由 `boot.img` 拆出） |
+| `boot.img` | 100,663,296 B | `03-artifacts/rom/` | Large; can be re-extracted from OTA on demand |
+| `Image` | 35,363,328 B | `03-artifacts/rom/` | Same (can be split out of `boot.img`) |
 | `dtbo.img` | 20,971,520 B | `03-artifacts/rom/` | — |
 | `init_boot.img` | 8,388,608 B | `03-artifacts/rom/` | — |
-| `xbl_config.img` | 225,280 B | `03-artifacts/rom/` | 体积小，可另拷 |
-| `vmlinux.btf`（镜像提取） | 5,629,620 B | `03-artifacts/rom/` | 体积大；可由 `Image` 重提 |
-| `kallsyms.txt`（镜像自解） | 4,438,799 B | `03-artifacts/rom/` | 体积大；可由 `Image` 重解 |
-| `btf_all.json` | 69,106 B | `03-artifacts/rom/` | 可由 BTF 重生成 |
-| **`kallsyms.txt`（真机真实地址）** | 20,968,216 B | `03-artifacts/root-2026-10-11/` | **体积大且不可复现**（需 Permissive 窗口）；**建议单独备份** |
-| **`vmlinux.btf`（真机）** | 5,629,620 B | `03-artifacts/root-2026-10-11/` | 同上 |
-| `GhostLock-release-1.2(562).apk` | 2,497,437 B | `APK/` | 样本原件 |
-| `GhostLock-kernel-profiles.zip` | 71,856 B | `DL/` | 已在 `03-profile/official/` 提取出本机那份 |
-| `ghostlock-extract-windows-x86_64.exe` | 3,782,144 B | 根目录 | 可重新下载（哈希已记录） |
-| `ghostlock-app/`（上游源码） | — | 根目录 | 可从 GitHub 重新克隆（567 提交） |
-| `DL/ondk-r30.1/`（NDK） | — | `DL/` | 体积大，可重新下载 |
-| `04-reports/`（一手报告 8 份） | ~74 KB | 根目录 | **未重复复制**；`复盘归档/` 文档已充分引用 |
+| `xbl_config.img` | 225,280 B | `03-artifacts/rom/` | Small, can be copied separately |
+| `vmlinux.btf` (image-extracted) | 5,629,620 B | `03-artifacts/rom/` | Large; can be re-derived from `Image` |
+| `kallsyms.txt` (image self-decoded) | 4,438,799 B | `03-artifacts/rom/` | Large; can be re-derived from `Image` |
+| `btf_all.json` | 69,106 B | `03-artifacts/rom/` | Can be regenerated from BTF |
+| **`kallsyms.txt` (real device addresses)** | 20,968,216 B | `03-artifacts/root-2026-10-11/` | **Large and irreproducible** (needs the Permissive window); **back up separately** |
+| **`vmlinux.btf` (real device)** | 5,629,620 B | `03-artifacts/root-2026-10-11/` | Same as above |
+| `GhostLock-release-1.2(562).apk` | 2,497,437 B | `APK/` | Original sample |
+| `GhostLock-kernel-profiles.zip` | 71,856 B | `DL/` | The device's own profile was already extracted into `03-profile/official/` |
+| `ghostlock-extract-windows-x86_64.exe` | 3,782,144 B | root dir | Can be re-downloaded (hash recorded) |
+| `ghostlock-app/` (upstream source) | — | root dir | Can be re-cloned from GitHub (567 commits) |
+| `DL/ondk-r30.1/` (NDK) | — | `DL/` | Large, can be re-downloaded |
+| `04-reports/` (8 first-hand reports) | ~74 KB | root dir | **Not copied again**; fully referenced by the `复盘归档/` documents |
 
-> ⚠️ **唯一"不可复现"的两项**是 `root-2026-10-11/` 里的
-> 真机 `kallsyms.txt` 与 `vmlinux.btf` —— 它们的可读性来自 exploit 造成的 SELinux Permissive 窗口，
-> **重启即不可再取**。强烈建议把这两份单独备份到别处。
+> ⚠️ **The only "irreproducible" items** are the real-device `kallsyms.txt` and `vmlinux.btf` in `root-2026-10-11/` —
+> their readability comes from the SELinux Permissive window created by the exploit,
+> and **they cannot be obtained again after a reboot**. It is strongly recommended to back these two up separately.
 
 ---
 
-## 5. 关键哈希汇总
+## 5. Key hashes
 
-| 对象 | sha256 |
+| Object | sha256 |
 |---|---|
-| exploit 二进制（APK 内 `libghostlock.so` = 官方发行 `ghostlock`） | `4197e2618dbfe12f1614fdf6f933b5adec59a2e82dd3add5ec2306ddf494a95e` |
-| GLK1 profile（本项目 = 官方） | `5df3702842cb0e73c9f25f677563f373588e1b70c2cef4de4fe6208c7261d631` |
-| 官方提取器 | `acd5576caae1fc66a1b2d64e7e0008dc452f54c40f205a9f353a239a68ceb4ab` |
-| 官方 profiles zip | `a081853764c8568fbb568790a161418d…` |
+| exploit binary (`libghostlock.so` in the APK = official release `ghostlock`) | `4197e2618dbfe12f1614fdf6f933b5adec59a2e82dd3add5ec2306ddf494a95e` |
+| GLK1 profile (this project = official) | `5df3702842cb0e73c9f25f677563f373588e1b70c2cef4de4fe6208c7261d631` |
+| official extractor | `acd5576caae1fc66a1b2d64e7e0008dc452f54c40f205a9f353a239a68ceb4ab` |
+| official profiles zip | `a081853764c8568fbb568790a161418d…` |

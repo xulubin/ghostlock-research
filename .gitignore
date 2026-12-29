@@ -12,5 +12,5 @@ Thumbs.db
 *.log
 procmon_logs/
 
-# Local logs with machine-specific paths (not published)
+# Sanitized logs with machine-specific paths (published)
 !复盘归档/assets/05-logs/*.log

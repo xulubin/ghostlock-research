@@ -7,15 +7,15 @@ it is replaced through the vendor USB download mode.
 ## Environment
 
 - Honor V30, OXF-AN00, Magic UI 4.0.0.187 (C00E177R5P5), Android 10.
-- Vendor flash tool V4.3 with `990-4G 引导-v0` routine.
+- Vendor flash tool V4.3 with `990-4G guide-v0` routine.
 - Firmware package `OXF-LGRP3-CHN 11.0.0.187` (`UPDATE.APP`).
 - Magisk 28001 APK.
 
 ## Steps
 
 1. Boot the phone into the vendor download port (`com1.0`).
-2. Run the tool's `990-4G 引导-v0` guide. The log shows repeated
-   `写入引导完成`, then `正在连接服务器` / `等待服务器响应`, then the phone reboots
+2. Run the tool's `990-4G guide-v0` guide. The log shows repeated
+   `guide write complete (写入引导完成)`, then `connecting to server (正在连接服务器)` / `waiting for server response (等待服务器响应)`, then the phone reboots
    to fastboot.
 3. At the fastboot prompt:
 

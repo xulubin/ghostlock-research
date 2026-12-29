@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-recon_pull.py — 真机侦察数据采集（CVE-2026-43499 适配前置）
+recon_pull.py — on-device reconnaissance data collection (prerequisite for CVE-2026-43499 adaptation)
 
-一次性从设备拉取跨设备适配所需的全部原始数据：
-    * 设备指纹（型号 / 构建号 / 内核版本 / 安全补丁级别）
-    * /proc/kallsyms        -> A 类符号偏移
-    * /sys/kernel/btf/vmlinux -> B 类结构体偏移
-    * /proc/config.gz       -> C 类布局/加固选项
-    * /proc/iomem           -> 内核物理加载地址
-    * /proc/sys/kernel/random/boot_id -> KASLR slide 泄漏着陆点
-    * 关键加固项快照（CFI / UBSAN / RANDOMIZE_KSTACK_OFFSET / panic 策略）
+One-shot pull of all raw data needed for cross-device adaptation from the device:
+    * device fingerprint (model / build number / kernel version / security patch level)
+    * /proc/kallsyms        -> Class A symbol offsets
+    * /sys/kernel/btf/vmlinux -> Class B struct offsets
+    * /proc/config.gz       -> Class C layout/hardening options
+    * /proc/iomem           -> kernel physical load address
+    * /proc/sys/kernel/random/boot_id -> KASLR slide leak landing point
+    * snapshot of key hardening options (CFI / UBSAN / RANDOMIZE_KSTACK_OFFSET / panic policy)
 
-用法：
-    python recon_pull.py                 # 自动选设备
+Usage:
+    python recon_pull.py                 # auto-select device
     python recon_pull.py --serial <sn>
-    python recon_pull.py --no-root       # 仅采集无需 root 的项
+    python recon_pull.py --no-root       # only collect items that need no root
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ PROPS = [
     "ro.board.platform", "ro.boot.hardware", "ro.build.type",
 ]
 
-# 目标文件：设备路径 -> (本地文件名, 是否二进制, 是否需要 root)
+# Target files: device path -> (local filename, is binary, needs root)
 TARGETS = [
     ("/proc/version",                    "version.txt",      False, False),
     ("/proc/kallsyms",                   "kallsyms.txt",     False, True),
@@ -45,7 +45,7 @@ TARGETS = [
     ("/sys/fs/selinux/enforce",          "selinux_enforce.txt", False, False),
 ]
 
-# 加固相关 config 项（决定哪些子技术在本机可用；源自看雪帖 E4 的教训）
+# Hardening-related config keys (decide which sub-techniques are usable on this device; from the lessons in E4 of the Kanxue post)
 HARDEN_KEYS = [
     "CONFIG_FUTEX_PI", "CONFIG_CFI_CLANG", "CONFIG_RANDOMIZE_BASE",
     "CONFIG_RANDOMIZE_KSTACK_OFFSET", "CONFIG_UBSAN", "CONFIG_UBSAN_TRAP",
@@ -71,18 +71,18 @@ def collect_targets(serial: str, outdir: Path, use_root: bool) -> None:
         root = use_root and need_root
         try:
             if binary:
-                # 二进制必须走 exec-out，否则 pty 会污染数据
+                # Binaries must go through exec-out, otherwise the pty contaminates the data
                 data = exec_out(f"cat {dev_path}", serial=serial, root=root, check=True)
             else:
                 data = sh(f"cat {dev_path}", serial=serial, root=root, check=True)
         except Exception as e:  # noqa: BLE001
             warn(f"{dev_path}: {e}")
             continue
-        # 二进制目标：防止把 shell 报错文本（如 "cat: ...: Permission denied"）当成数据存盘
+        # Binary targets: prevent shell error text (e.g. "cat: ...: Permission denied") from being saved as data
         if binary and isinstance(data, bytes) and (
             not data or data[:16].lstrip().startswith((b"cat: ", b"head: ", b"ls: ", b"/system/bin/sh"))
         ):
-            warn(f"{dev_path}: 被拒绝或无数据（{data[:60]!r}），已跳过")
+            warn(f"{dev_path}: denied or no data ({data[:60]!r}), skipped")
             continue
         dst = outdir / local_name
         if isinstance(data, bytes):
@@ -99,27 +99,27 @@ def unpack_config(outdir: Path) -> None:
     try:
         raw = gzip.decompress(gz.read_bytes()).decode("utf-8", errors="replace")
     except Exception as e:  # noqa: BLE001
-        warn(f"config.gz 解压失败: {e}")
+        warn(f"config.gz decompression failed: {e}")
         return
     (outdir / "kernel.config").write_text(raw, encoding="utf-8")
     ok("config.gz -> kernel.config")
     hi = [ln for ln in raw.splitlines() if any(ln.startswith(k + "=") for k in HARDEN_KEYS)]
     (outdir / "hardening.txt").write_text("\n".join(hi) + "\n", encoding="utf-8")
-    ok(f"hardening.txt ({len(hi)} 项)")
+    ok(f"hardening.txt ({len(hi)} entries)")
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="GhostLock 真机侦察采集")
-    ap.add_argument("--serial", help="adb 序列号")
-    ap.add_argument("--no-root", action="store_true", help="不使用 su")
-    ap.add_argument("--outdir", help="输出目录（默认 03-artifacts/recon/<device>）")
+    ap = argparse.ArgumentParser(description="GhostLock on-device recon collection")
+    ap.add_argument("--serial", help="adb serial")
+    ap.add_argument("--no-root", action="store_true", help="do not use su")
+    ap.add_argument("--outdir", help="output directory (default 03-artifacts/recon/<device>)")
     args = ap.parse_args()
 
     serial = pick_device(args.serial)
-    hr(f"设备 {serial}")
+    hr(f"device {serial}")
     root = (not args.no_root) and is_root(serial)
     if not root:
-        warn("su 不可用（或 --no-root）。kallsyms 将为 0，A 类偏移无法提取。")
+        warn("su unavailable (or --no-root). kallsyms will be 0 and Class A offsets cannot be extracted.")
 
     tag = str(sh("getprop ro.product.device", serial=serial, root=False, check=False)).strip() or serial
     outdir = Path(args.outdir) if args.outdir else RECON / tag
@@ -131,9 +131,9 @@ def main() -> int:
     unpack_config(outdir)
 
     print()
-    info(f"侦察数据目录: {outdir}")
-    info("下一步: python kallsyms_offsets.py <kallsyms.txt> --device <dev>")
-    info("        python btf_dump.py <vmlinux.btf> --structs --json <out.json>")
+    info(f"recon data directory: {outdir}")
+    info("next step: python kallsyms_offsets.py <kallsyms.txt> --device <dev>")
+    info("           python btf_dump.py <vmlinux.btf> --structs --json <out.json>")
     return 0
 
 

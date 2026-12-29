@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-ota_extract.py — 从 Xiaomi/OEM 全量 OTA zip 中**按需**提取指定分区镜像
+ota_extract.py — extract selected partition images **on demand** from a full Xiaomi/OEM OTA zip
 
-原理（与 GhostLock 的 OtaPayloadExtractor 等价，但纯 Python、可离线审计）：
-  1. HTTP Range 读 zip 尾部的 EOCD / 中央目录 → 定位 payload.bin 在 zip 内的绝对偏移；
-  2. Range 读 payload.bin 头部（几 MB）→ 解析 update_engine 的 DeltaArchiveManifest；
-  3. 只对本工具关心的分区，计算其 ops 的数据区间 → Range 读这些块（自动合并相邻区间）；
-  4. 按 op 类型解压（REPLACE / REPLACE_BZ / REPLACE_XZ / ZERO）→ 按 dst_extents 拼装；
-  5. 用 manifest 里的 op.data_sha256_hash 与 new_partition_info.hash 做**逐级校验**。
+Principle (equivalent to GhostLock's OtaPayloadExtractor, but pure Python and offline-auditable):
+  1. HTTP Range read the EOCD / central directory at the end of the zip -> locate payload.bin's absolute offset in the zip;
+  2. Range read the head of payload.bin (a few MB) -> parse update_engine's DeltaArchiveManifest;
+  3. Only for the partitions this tool cares about, compute the data spans of their ops -> Range read those
+     blocks (automatically merging adjacent spans);
+  4. Decompress per op type (REPLACE / REPLACE_BZ / REPLACE_XZ / ZERO) -> assemble per dst_extents;
+  5. **Validate at each level** with op.data_sha256_hash and new_partition_info.hash from the manifest.
 
-这样提取 boot / xbl_config 只需要约 10 MB 流量，而不是整个 6 GB 包。
+This way extracting boot / xbl_config takes only about 10 MB of traffic instead of the whole 6 GB package.
 
-用法：
-  python ota_extract.py <OTA_URL_或_本地zip> --parts boot,xbl_config --outdir 03-artifacts/rom
-  python ota_extract.py <URL> --list          # 只列分区表，不下载数据
+Usage:
+  python ota_extract.py <OTA_URL_or_local_zip> --parts boot,xbl_config --outdir 03-artifacts/rom
+  python ota_extract.py <URL> --list          # list the partition table only, do not download data
 """
 from __future__ import annotations
 
@@ -40,9 +41,9 @@ OP_TYPES = {
 }
 
 
-# ---------------------------------------------------------------- 传输层
+# ---------------------------------------------------------------- transport layer
 class RangeHttp:
-    """对远端 zip 做 Range 读取；统计流量。"""
+    """Range reads against a remote zip; tracks traffic."""
 
     def __init__(self, url: str, session: requests.Session | None = None):
         self.url = url
@@ -68,11 +69,11 @@ class RangeHttp:
             except Exception as e:  # noqa: BLE001
                 last = e
                 time.sleep(1.5 * (attempt + 1))
-        raise RuntimeError(f"Range 读取失败 @0x{offset:x}+{length}: {last}")
+        raise RuntimeError(f"Range read failed @0x{offset:x}+{length}: {last}")
 
 
 class LocalZip:
-    """本地已下载的 zip。"""
+    """A zip already downloaded locally."""
 
     def __init__(self, path: Path):
         self.path = path
@@ -87,7 +88,7 @@ class LocalZip:
         return data
 
 
-# ---------------------------------------------------------------- protobuf 极简解析
+# ---------------------------------------------------------------- minimal protobuf parsing
 def varint(b: bytes, i: int):
     v = s = 0
     while True:
@@ -125,20 +126,20 @@ def fields(b: bytes):
             return
 
 
-# ---------------------------------------------------------------- zip 定位
+# ---------------------------------------------------------------- zip location
 def locate_payload(z: RangeHttp | LocalZip) -> tuple[int, int]:
-    """返回 (payload.bin 数据在 zip 内的绝对偏移, payload.bin 长度)。"""
+    """Return (absolute offset of payload.bin data within the zip, payload.bin length)."""
     tail_len = min(1 << 20, z.size)
     tail = z.read(z.size - tail_len, tail_len)
     base = z.size - tail_len
     p = tail.rfind(b"PK\x05\x06")
     if p < 0:
-        raise RuntimeError("找不到 EOCD")
+        raise RuntimeError("EOCD not found")
     n, cd_size, cd_off = struct.unpack_from("<HII", tail, p + 10)
     if n == 0xFFFF or cd_size == 0xFFFFFFFF or cd_off == 0xFFFFFFFF:
         q = tail.rfind(b"PK\x06\x06")
         if q < 0:
-            raise RuntimeError("ZIP64 EOCD 缺失")
+            raise RuntimeError("ZIP64 EOCD missing")
         n, cd_size, cd_off = struct.unpack_from("<QQQ", tail, q + 32)
     cd = z.read(cd_off, cd_size)
     i = 0
@@ -165,7 +166,7 @@ def locate_payload(z: RangeHttp | LocalZip) -> tuple[int, int]:
             ln, le = struct.unpack_from("<HH", lh, 26)
             return lho + 30 + ln + le, (csz if csz != 0xFFFFFFFF else usz)
         i += 46 + nlen + elen + clen
-    raise RuntimeError("zip 中没有 payload.bin")
+    raise RuntimeError("no payload.bin in the zip")
 
 
 # ---------------------------------------------------------------- payload manifest
@@ -180,7 +181,7 @@ class Partition:
 
 def parse_manifest(payload_head: bytes) -> tuple[int, dict[str, Partition]]:
     if payload_head[:4] != b"CrAU":
-        raise RuntimeError("不是 update_engine payload（magic 不符）")
+        raise RuntimeError("not an update_engine payload (magic mismatch)")
     _ver, msize = struct.unpack_from(">QQ", payload_head, 4)
     sigs = struct.unpack_from(">I", payload_head, 20)[0]
     man = payload_head[24:24 + msize]
@@ -226,7 +227,7 @@ def parse_manifest(payload_head: bytes) -> tuple[int, dict[str, Partition]]:
     return data_start, parts
 
 
-# ---------------------------------------------------------------- 组装
+# ---------------------------------------------------------------- assembly
 def decompress(op_type: int, blob: bytes, want: int) -> bytes:
     if op_type == 6:                                        # ZERO
         return b"\x00" * want
@@ -236,12 +237,12 @@ def decompress(op_type: int, blob: bytes, want: int) -> bytes:
         return bz2.decompress(blob)
     if op_type == 8:                                        # REPLACE_XZ
         return lzma.decompress(blob)
-    raise RuntimeError(f"不支持的 op 类型 {OP_TYPES.get(op_type, op_type)}")
+    raise RuntimeError(f"unsupported op type {OP_TYPES.get(op_type, op_type)}")
 
 
 def build_image(z, payload_data_start: int, data_start: int, part: Partition,
                 verbose: bool = True) -> bytes:
-    # 1) 只取本分区需要的区间，合并相邻/交叠
+    # 1) Only fetch the spans this partition needs, merging adjacent/overlapping ones
     spans = []
     for o in part.ops:
         if o["len"] > 0:
@@ -250,22 +251,22 @@ def build_image(z, payload_data_start: int, data_start: int, part: Partition,
     spans.sort()
     merged = []
     for a, b, o in spans:
-        if merged and a - merged[-1][1] <= (1 << 18):       # 间隔 <256KB 就合并
+        if merged and a - merged[-1][1] <= (1 << 18):       # merge when the gap is <256KB
             merged[-1][1] = max(merged[-1][1], b)
             merged[-1][2].append(o)
             continue
         merged.append([a, b, [o]])
     if verbose:
         need = sum(b - a for a, b, _ in merged)
-        print(f"    [i] {part.name}: {len(spans)} 个 op → 合并为 {len(merged)} 次请求, "
-              f"共 {need/1048576:.2f} MB")
+        print(f"    [i] {part.name}: {len(spans)} ops -> merged into {len(merged)} requests, "
+              f"{need/1048576:.2f} MB total")
 
-    # 2) 抓取
+    # 2) Fetch
     cache: dict[int, bytes] = {}
     for a, b, _ in merged:
         cache[a] = z.read(a, b - a)
 
-    # 3) 解压 + 按 extents 落位
+    # 3) Decompress + place per extents
     buf = bytearray(part.size)
     filled = 0
     for o in part.ops:
@@ -278,16 +279,16 @@ def build_image(z, payload_data_start: int, data_start: int, part: Partition,
                     raw = cache[a][start - a:start - a + o["len"]]
                     break
             if not raw:
-                raise RuntimeError(f"{part.name}: op 数据不在已抓取区间内")
+                raise RuntimeError(f"{part.name}: op data is not within the fetched spans")
         want = sum(e[1] for e in o["extents"]) or (o["len"] and 0)
-        # data_sha256_hash 是**压缩态原始 blob** 的哈希（已在真机数据上实测确认）
+        # data_sha256_hash is the hash of the **compressed raw blob** (confirmed on real device data)
         if o["sha"] and hashlib.sha256(raw).digest() != o["sha"]:
-            raise RuntimeError(f"{part.name}: op 原始 blob sha256 不匹配（数据损坏）")
+            raise RuntimeError(f"{part.name}: op raw blob sha256 mismatch (data corrupted)")
         data = decompress(t, raw, want)
         pos = 0
         for estart, elen in o["extents"]:
             if estart + elen > len(buf):
-                raise RuntimeError(f"{part.name}: extent 越界")
+                raise RuntimeError(f"{part.name}: extent out of bounds")
             buf[estart:estart + elen] = data[pos:pos + elen]
             pos += elen
         filled += pos
@@ -295,32 +296,32 @@ def build_image(z, payload_data_start: int, data_start: int, part: Partition,
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="按需从 OTA zip 提取分区镜像")
-    ap.add_argument("source", help="OTA zip 的 http(s) URL 或本地路径")
-    ap.add_argument("--parts", default="boot,xbl_config", help="要提取的分区（逗号分隔）")
-    ap.add_argument("--outdir", default="03-artifacts/rom", help="输出目录")
-    ap.add_argument("--list", action="store_true", help="只列分区表")
-    ap.add_argument("--pick", default="", help="分区名包含该子串才列出（--list 用）")
+    ap = argparse.ArgumentParser(description="Extract partition images from an OTA zip on demand")
+    ap.add_argument("source", help="http(s) URL or local path of the OTA zip")
+    ap.add_argument("--parts", default="boot,xbl_config", help="partitions to extract (comma-separated)")
+    ap.add_argument("--outdir", default="03-artifacts/rom", help="output directory")
+    ap.add_argument("--list", action="store_true", help="list the partition table only")
+    ap.add_argument("--pick", default="", help="only list partitions whose name contains this substring (for --list)")
     args = ap.parse_args()
 
     src = args.source
     if src.startswith("http"):
         z = RangeHttp(src)
-        print(f"[*] 远端 zip: {z.size} 字节 ({z.size/2**30:.2f} GiB)")
+        print(f"[*] remote zip: {z.size} bytes ({z.size/2**30:.2f} GiB)")
     else:
         z = LocalZip(Path(src))
-        print(f"[*] 本地 zip: {z.size} 字节")
+        print(f"[*] local zip: {z.size} bytes")
 
     payload_off, payload_len = locate_payload(z)
-    print(f"[*] payload.bin @ zip+0x{payload_off:x}, 长度 {payload_len} "
+    print(f"[*] payload.bin @ zip+0x{payload_off:x}, length {payload_len} "
           f"({payload_len/2**30:.2f} GiB)")
 
     head = z.read(payload_off, 6 << 20)
     data_start, parts = parse_manifest(head)
-    print(f"[*] manifest 解析成功：{len(parts)} 个分区；数据区起点(payload 内) 0x{data_start:x}")
+    print(f"[*] manifest parsed: {len(parts)} partitions; data area start (in payload) 0x{data_start:x}")
 
     if args.list:
-        print(f"\n{'partition':<18}{'ops':>6}{'data(MB)':>11}  类型")
+        print(f"\n{'partition':<18}{'ops':>6}{'data(MB)':>11}  types")
         for p in sorted(parts.values(), key=lambda x: -x.data_len):
             if args.pick and args.pick not in p.name:
                 continue
@@ -336,23 +337,23 @@ def main() -> int:
     for name in wanted:
         p = parts.get(name)
         if p is None:
-            print(f"[-] 分区不存在: {name}")
+            print(f"[-] partition does not exist: {name}")
             rc = 1
             continue
-        print(f"\n[*] 提取 {name}（目标大小 {p.size} 字节, {p.size/1048576:.1f} MB）")
+        print(f"\n[*] extracting {name} (target size {p.size} bytes, {p.size/1048576:.1f} MB)")
         img = build_image(z, payload_off, data_start, p)
         if p.hash:
             got = hashlib.sha256(img).digest()
             ok = got == p.hash
-            print(f"    [{'OK' if ok else '!!'}] 整区 sha256 "
-                  f"{'匹配' if ok else '不匹配'} ({got.hex()[:16]}…)")
+            print(f"    [{'OK' if ok else '!!'}] whole-partition sha256 "
+                  f"{'matches' if ok else 'does not match'} ({got.hex()[:16]}…)")
             if not ok:
                 rc = 1
         dst = outdir / f"{name}.img"
         dst.write_bytes(img)
-        print(f"    [+] 写出 {dst} ({dst.stat().st_size} 字节)")
+        print(f"    [+] wrote {dst} ({dst.stat().st_size} bytes)")
 
-    print(f"\n[*] 累计网络读取 {z.bytes_read/1048576:.2f} MB")
+    print(f"\n[*] total network read {z.bytes_read/1048576:.2f} MB")
     return rc
 
 

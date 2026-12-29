@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-dl_resume.py — 可续传的多镜像下载器
+dl_resume.py — resumable multi-mirror downloader
 
-为什么自己写：
-  GitHub release 直链会 302 到 release-assets.githubusercontent.com，在国内常超时。
-  本脚本按顺序试多个镜像，并支持 HTTP Range 断点续传 —— 某次调用中断后重跑即可继续。
+Why write our own:
+  Direct GitHub release links 302 to release-assets.githubusercontent.com, which often
+  times out in mainland China. This script tries several mirrors in order and supports
+  HTTP Range resumption — after an interrupted call, just rerun to continue.
 
-用法：
+Usage:
   python dl_resume.py --out <path> [--sha256 <hex>] <url1> [url2 ...]
 """
 from __future__ import annotations
@@ -42,7 +43,7 @@ def sha256_of(path: Path) -> str:
 
 
 def try_fetch(url: str, out: Path, total_hint: int) -> bool:
-    """尽力把一个 URL 下完（支持续传）。返回是否「本次尝试未报错地推进」。"""
+    """Best-effort download of one URL (with resumption). Returns whether "this attempt made progress without error"."""
     have = out.stat().st_size if out.exists() else 0
     headers = dict(UA)
     if have:
@@ -51,13 +52,13 @@ def try_fetch(url: str, out: Path, total_hint: int) -> bool:
         r = requests.get(url, headers=headers, stream=True, timeout=(20, 60),
                          allow_redirects=True)
     except Exception as e:  # noqa: BLE001
-        print(f"    [{url[:60]}] 连接失败: {str(e)[:80]}")
+        print(f"    [{url[:60]}] connection failed: {str(e)[:80]}")
         return False
 
-    if r.status_code == 416:                      # 已经下完
+    if r.status_code == 416:                      # already fully downloaded
         return True
-    if have and r.status_code == 200:             # 服务端不支持续传 → 重来
-        print("    服务端不支持续传，从头开始")
+    if have and r.status_code == 200:             # server does not support resume -> start over
+        print("    server does not support resume, starting from scratch")
         have = 0
     elif r.status_code not in (200, 206):
         print(f"    http {r.status_code}")
@@ -85,7 +86,7 @@ def try_fetch(url: str, out: Path, total_hint: int) -> bool:
                     print(f"    {done/1048576:8.1f} / {total/1048576:8.1f} MiB  "
                           f"({pct:5.1f}%)  {sp:5.2f} MiB/s", flush=True)
     except Exception as e:  # noqa: BLE001
-        print(f"    传输中断: {str(e)[:80]}  （已保存 {done/1048576:.1f} MiB，可续传）")
+        print(f"    transfer interrupted: {str(e)[:80]}  (saved {done/1048576:.1f} MiB, resumable)")
         return True
     return True
 
@@ -102,17 +103,17 @@ def main() -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
 
     if args.sha256 and out.exists() and sha256_of(out) == args.sha256.lower():
-        print(f"[+] 已存在且校验通过: {out}")
+        print(f"[+] already present and verified: {out}")
         return 0
 
-    # 记录一次 HEAD 拿到总大小（尽力）
+    # One HEAD request to get the total size (best effort)
     hint = 0
     for u in args.urls:
         try:
             h = requests.head(u, headers=UA, timeout=15, allow_redirects=True)
             if h.status_code == 200 and h.headers.get("Content-Length"):
                 hint = int(h.headers["Content-Length"])
-                print(f"[*] 总大小 = {hint} 字节 ({hint/1048576:.1f} MiB)")
+                print(f"[*] total size = {hint} bytes ({hint/1048576:.1f} MiB)")
                 break
         except Exception:  # noqa: BLE001
             pass
@@ -126,7 +127,7 @@ def main() -> int:
         for u in urls:
             if hint and out.exists() and out.stat().st_size >= hint:
                 break
-            print(f"[轮 {rnd}] {u[:90]}")
+            print(f"[round {rnd}] {u[:90]}")
             try_fetch(u, out, hint)
             if hint and out.exists() and out.stat().st_size >= hint:
                 break
@@ -134,18 +135,18 @@ def main() -> int:
             break
 
     if not out.exists():
-        print("[-] 完全失败")
+        print("[-] failed completely")
         return 1
     size = out.stat().st_size
-    print(f"\n[*] 最终大小 = {size} 字节 ({size/1048576:.1f} MiB)")
+    print(f"\n[*] final size = {size} bytes ({size/1048576:.1f} MiB)")
     if hint and size != hint:
-        print(f"[-] 大小不符（期望 {hint}）→ 未下完，请重跑本命令续传")
+        print(f"[-] size mismatch (expected {hint}) -> incomplete, rerun this command to resume")
         return 2
     if args.sha256:
         got = sha256_of(out)
         ok = got == args.sha256.lower()
         print(f"    sha256 = {got}")
-        print(f"[{'OK' if ok else '!!'}] 校验{'通过' if ok else '失败'}")
+        print(f"[{'OK' if ok else '!!'}] verification {'passed' if ok else 'failed'}")
         return 0 if ok else 3
     return 0
 

@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-kallsyms_offsets.py — A 类偏移提取（内核符号相对 _text 的偏移）
+kallsyms_offsets.py — Class A offset extraction (kernel symbol offsets relative to _text)
 
-原理（来自看雪适配帖 E4 的关键认知）：
-    偏移 = kallsyms 运行时地址 - _text 运行时地址，KASLR slide 在相减中抵消，
-    因此**不需要链接时基址**即可直接得到 target.h 里的 A 类偏移。
+Principle (key insight from E4 of the Kanxue adaptation post):
+    offset = kallsyms runtime address - _text runtime address; the KASLR slide cancels out in the
+    subtraction, so the Class A offsets for target.h are obtained directly **without needing the
+    link-time base address**.
 
-前置：设备需 root（Magisk）并已 `adb pull` 出 /proc/kallsyms。
+Prerequisite: the device must be rooted (Magisk) and /proc/kallsyms already `adb pull`ed.
 
-用法：
+Usage:
     python kallsyms_offsets.py 03-artifacts/recon/<dev>/kallsyms.txt
     python kallsyms_offsets.py kallsyms.txt --json out.json
     python kallsyms_offsets.py --selftest
@@ -21,25 +22,26 @@ import json
 import sys
 from pathlib import Path
 
-# target.h 需要的 A 类符号（源自看雪适配帖 E4 的清单）
+# Class A symbols needed by target.h (from the list in E4 of the Kanxue adaptation post)
 WANTED_SYMBOLS = [
-    # —— fops 伪造 / CFI 友好劫持 ——
+    # -- fops forgery / CFI-friendly hijack --
     "noop_llseek", "copy_splice_read",
     "configfs_read_iter", "configfs_bin_write_iter",
     "ashmem_ioctl", "compat_ashmem_ioctl", "ashmem_mmap",
     "ashmem_open", "ashmem_release", "ashmem_show_fdinfo",
     "ashmem_fops", "ashmem_misc",
-    # —— slab / pipe 物理读写 ——
+    # -- slab / pipe physical read-write --
     "anon_pipe_buf_ops", "kmalloc_caches",
-    # —— SELinux / 安全钩子 ——
+    # -- SELinux / security hooks --
     "security_hook_heads", "selinux_blob_sizes", "selinux_state",
-    # —— KASLR slide 泄漏（boot_id 着陆点）——
+    # -- KASLR slide leak (boot_id landing point) --
     "nfulnl_logger", "loggers", "random_table", "sysctl_bootid",
-    # —— 提权目标 ——
+    # -- privilege escalation targets --
     "init_task", "init_uts_ns", "empty_zero_page", "root_task_group",
 ]
 
-# 这些是「字段地址」而非独立符号（看雪帖明确点出的两个特例），单独标注
+# These are "field addresses" rather than standalone symbols (the two special cases explicitly called out
+# in the Kanxue post), annotated separately
 FIELD_DERIVED = {
     "ashmem_misc.fops": "ASHMEM_MISC_FOPS = &ashmem_misc.fops = ashmem_misc + 0x10(miscdevice.fops)",
     "selinux_state.enforcing": "SELINUX_ENFORCING = selinux_state + 0x0",
@@ -47,7 +49,7 @@ FIELD_DERIVED = {
 
 
 def parse_kallsyms(text: str) -> dict[str, int]:
-    """解析 `addr type name [module]` 行，返回 name -> 运行时地址。"""
+    """Parse `addr type name [module]` lines and return name -> runtime address."""
     syms: dict[str, int] = {}
     for line in text.splitlines():
         parts = line.split()
@@ -58,13 +60,13 @@ def parse_kallsyms(text: str) -> dict[str, int]:
             addr = int(addr_s, 16)
         except ValueError:
             continue
-        # 同名符号保留首个（通常是主符号）
+        # For duplicate names keep the first one (usually the main symbol)
         syms.setdefault(name, addr)
     return syms
 
 
 def is_masked(syms: dict[str, int]) -> bool:
-    """kptr_restrict 生效时，非 root 读 kallsyms 全是 0。"""
+    """When kptr_restrict is in effect, non-root reads of kallsyms are all 0."""
     addrs = [a for a in syms.values()]
     return bool(addrs) and all(a == 0 for a in addrs)
 
@@ -72,7 +74,7 @@ def is_masked(syms: dict[str, int]) -> bool:
 def compute_offsets(syms: dict[str, int]) -> tuple[int, dict[str, int], list[str]]:
     base = syms.get("_text")
     if base is None:
-        raise SystemExit("未在 kallsyms 中找到 `_text` 符号，无法计算偏移。")
+        raise SystemExit("`_text` symbol not found in kallsyms; cannot compute offsets.")
     offs: dict[str, int] = {}
     missing = []
     for name in WANTED_SYMBOLS:
@@ -85,25 +87,26 @@ def compute_offsets(syms: dict[str, int]) -> tuple[int, dict[str, int], list[str
 
 def report(device: str, base: int, offs: dict[str, int], missing: list[str]) -> str:
     lines = [
-        f"# A 类偏移报告 — {device}",
+        f"# Class A offset report — {device}",
         f"# _text(runtime) = 0x{base:016x}",
-        f"# 偏移 = 符号运行时地址 - _text，KASLR slide 已抵消",
+        f"# offset = symbol runtime address - _text, KASLR slide cancelled out",
         "",
-        "# ---- 关注符号 ----",
+        "# ---- symbols of interest ----",
     ]
     width = max((len(k) for k in offs), default=20)
     for k, v in offs.items():
         lines.append(f"{k:<{width}}  0x{v:x}")
-    lines += ["", "# ---- 字段派生（非独立符号，需用 B 类字段偏移计算）----"]
+    lines += ["", "# ---- field-derived (not standalone symbols; compute with Class B field offsets) ----"]
     for k, v in FIELD_DERIVED.items():
         lines.append(f"{k:<{width}}  {v}")
     if missing:
-        lines += ["", f"# ---- 缺失 {len(missing)} 个 ----", "# " + ", ".join(missing)]
+        lines += ["", f"# ---- {len(missing)} missing ----", "# " + ", ".join(missing)]
     return "\n".join(lines) + "\n"
 
 
 def selftest() -> int:
-    # 取样自看雪帖 E4 的 OnePlus 13T 实测偏移，反推出运行时地址以构造样例
+    # Offsets sampled from the OnePlus 13T measurements in E4 of the Kanxue post, inverted into runtime
+    # addresses to construct the sample
     base = 0xFFFFFFE71B800000
     expect = {
         "noop_llseek":     0x3D19F4,
@@ -125,31 +128,31 @@ def selftest() -> int:
     assert got_base == base, hex(got_base)
     for name, off in expect.items():
         assert offs[name] == off, f"{name}: {offs[name]:#x} != {off:#x}"
-    assert "configfs_read_iter" in missing  # 样例未提供，应落入 missing
+    assert "configfs_read_iter" in missing  # not provided in the sample, should fall into missing
 
     print(report("SELFTEST", got_base, offs, missing))
-    print("[+] SELFTEST PASS — kallsyms 偏移计算与 _text 抵消逻辑正确")
+    print("[+] SELFTEST PASS — kallsyms offset computation and _text cancellation logic are correct")
     return 0
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="kallsyms -> A 类偏移")
-    ap.add_argument("kallsyms", nargs="?", help="kallsyms 文本文件")
-    ap.add_argument("--device", default="unknown", help="设备标识（写入报告头）")
-    ap.add_argument("--json", help="结果写 JSON")
-    ap.add_argument("--out", help="报告写文件")
+    ap = argparse.ArgumentParser(description="kallsyms -> Class A offsets")
+    ap.add_argument("kallsyms", nargs="?", help="kallsyms text file")
+    ap.add_argument("--device", default="unknown", help="device identifier (written into the report header)")
+    ap.add_argument("--json", help="write results as JSON")
+    ap.add_argument("--out", help="write report to file")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
 
     if args.selftest:
         return selftest()
     if not args.kallsyms:
-        ap.error("需要 kallsyms.txt，或 --selftest")
+        ap.error("kallsyms.txt is required, or --selftest")
 
     text = Path(args.kallsyms).read_text(encoding="utf-8", errors="replace")
     syms = parse_kallsyms(text)
     if is_masked(syms):
-        raise SystemExit("kallsyms 地址全为 0（kptr_restrict / 未 root），请用 su 重新采集。")
+        raise SystemExit("all kallsyms addresses are 0 (kptr_restrict / not root); re-collect using su.")
 
     base, offs, missing = compute_offsets(syms)
     text_report = report(args.device, base, offs, missing)
@@ -163,7 +166,7 @@ def main() -> int:
         print(f"[+] JSON -> {args.json}")
     if args.out:
         Path(args.out).write_text(text_report, encoding="utf-8")
-        print(f"[+] 报告 -> {args.out}")
+        print(f"[+] report -> {args.out}")
     return 0
 
 

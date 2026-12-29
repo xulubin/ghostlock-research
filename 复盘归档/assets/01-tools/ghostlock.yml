@@ -1,33 +1,34 @@
-# CVE-2026-43499 (GhostLock) 专用 conda 环境
+# Dedicated conda environment for CVE-2026-43499 (GhostLock)
 #
-# 创建：
+# Create:
 #   conda env create -f envs/ghostlock.yml
-# 更新：
+# Update:
 #   conda env update -f envs/ghostlock.yml --prune
-# 激活：
+# Activate:
 #   conda activate ghostlock
 #
 name: ghostlock
-# 直接用镜像 URL 而非频道名：本机 .condarc 把 `conda-forge` 重定向到 USTC 镜像，
-# 该镜像在本次创建时不可达；写成完整 URL 可绕过 custom_channels 重写。
-# 若你的网络可直连官方，把下面两行换回 `conda-forge` 即可。
+# Use mirror URLs directly instead of channel names: the local .condarc redirects `conda-forge`
+# to a USTC mirror, which was unreachable when this environment was created; full URLs bypass
+# custom_channels rewriting.
+# If your network can reach the official channel directly, replace the two lines below with `conda-forge`.
 channels:
   - https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud/conda-forge
   - https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main
 dependencies:
   - python=3.12
   - pip
-  # BTF / ELF / flat Image 解析
+  # BTF / ELF / flat Image parsing
   - pyelftools>=0.31
-  # 反汇编（kernel Image、preload.so gadget 搜索）
+  # Disassembly (kernel Image, preload.so gadget search)
   - capstone>=5.0
-  # 脚本输出与 HTTP
+  # Script output and HTTP
   - rich
   - requests
   - pyyaml
   - pip:
-      # 模拟执行（验证 ROP / gadget 语义）
-      # 注意：conda-forge 的 `unicorn` 是原生库（装到 Library/），Python 绑定必须走 pip
+      # Emulation (validate ROP / gadget semantics)
+      # Note: conda-forge's `unicorn` is the native library (installed under Library/); the Python bindings must come from pip
       - unicorn>=2.1
-      # gadget 搜索（ROP chain 构造）
+      # Gadget search (ROP chain construction)
       - ropgadget>=7.4

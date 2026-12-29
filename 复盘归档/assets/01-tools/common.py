@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-common.py — GhostLock（CVE-2026-43499）共用工具
+common.py — shared utilities for GhostLock (CVE-2026-43499)
 
-提供：
-  * 项目路径常量
-  * adb 封装（含 su -c 提权执行、二进制拉取）
-  * 统一的打印 / 分段工具
+Provides:
+  * project path constants
+  * adb wrapper (including su -c privileged execution and binary pulls)
+  * consistent printing / section helpers
 
-依赖：仅标准库（脚本需在 conda 环境 `ghostlock` 下运行，但本身零第三方依赖）。
+Dependencies: standard library only (the scripts should be run in the conda
+environment `ghostlock`, but the scripts themselves have zero third-party deps).
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-# ---------------------------------------------------------------- 路径常量
+# ---------------------------------------------------------------- path constants
 ROOT = Path(__file__).resolve().parent
 ARTIFACTS = ROOT / "03-artifacts"
 RECON = ARTIFACTS / "recon"
@@ -28,7 +29,7 @@ for _d in (ARTIFACTS, RECON, REPORTS):
     _d.mkdir(parents=True, exist_ok=True)
 
 
-# ---------------------------------------------------------------- 打印工具
+# ---------------------------------------------------------------- printing helpers
 def hr(title: str = "") -> None:
     if title:
         print(f"\n{'=' * 8} {title} {'=' * 8}")
@@ -52,13 +53,13 @@ def err(msg: str) -> None:
     print(f"[-] {msg}", file=sys.stderr)
 
 
-# ---------------------------------------------------------------- adb 封装
+# ---------------------------------------------------------------- adb wrapper
 def adb_path() -> str:
     exe = shutil.which("adb")
     if not exe:
         raise SystemExit(
-            "未找到 adb。请把 platform-tools 加入 PATH，"
-            "例如: D:\\ProgramsFile\\Part04_Development\\AboutAndroid\\Uotan\\Bin\\platform-tools"
+            "adb not found. Add platform-tools to PATH, "
+            "for example: D:\\ProgramsFile\\Part04_Development\\AboutAndroid\\Uotan\\Bin\\platform-tools"
         )
     return exe
 
@@ -67,7 +68,7 @@ def _run(args: list[str], binary: bool, timeout: int, check: bool) -> bytes | st
     proc = subprocess.run(args, capture_output=True, timeout=timeout)
     if check and proc.returncode != 0:
         raise RuntimeError(
-            f"命令失败 (rc={proc.returncode}): {' '.join(args)}\n"
+            f"command failed (rc={proc.returncode}): {' '.join(args)}\n"
             f"{proc.stderr.decode('utf-8', errors='replace')}"
         )
     return proc.stdout if binary else proc.stdout.decode("utf-8", errors="replace")
@@ -75,7 +76,7 @@ def _run(args: list[str], binary: bool, timeout: int, check: bool) -> bytes | st
 
 def adb(*args: str, serial: str | None = None, binary: bool = False,
         timeout: int = 180, check: bool = True) -> bytes | str:
-    """执行 adb 子命令，自动附加 -s <serial>。"""
+    """Run an adb subcommand, automatically appending -s <serial>."""
     cmd = [adb_path()]
     if serial:
         cmd += ["-s", serial]
@@ -85,10 +86,10 @@ def adb(*args: str, serial: str | None = None, binary: bool = False,
 
 def sh(device_cmd: str, serial: str | None = None, root: bool = True,
        binary: bool = False, timeout: int = 180, check: bool = True) -> bytes | str:
-    """在设备上执行 shell 命令。
+    """Run a shell command on the device.
 
-    root=True 时包成 `su -c '<cmd>'`（toybox/magisk su 均支持）。
-    注意：整条设备命令作为**单个参数**交给 `adb shell`，避免参数被拆散。
+    With root=True the command is wrapped as `su -c '<cmd>'` (supported by both toybox and magisk su).
+    Note: the whole device command is passed to `adb shell` as a **single argument** so it is not split up.
     """
     full = f"su -c {shlex.quote(device_cmd)}" if root else device_cmd
     return adb("shell", full, serial=serial, binary=binary,
@@ -97,10 +98,10 @@ def sh(device_cmd: str, serial: str | None = None, root: bool = True,
 
 def exec_out(device_cmd: str, serial: str | None = None, root: bool = False,
              timeout: int = 180, check: bool = True) -> bytes:
-    """二进制安全读取：走 `adb exec-out`（不分配 pty，不会被 CRLF 污染）。
+    """Binary-safe read: goes through `adb exec-out` (no pty allocated, so no CRLF contamination).
 
-    读 /proc/config.gz、/sys/kernel/btf/vmlinux 这类二进制必须用这个，
-    否则 `adb shell cat` 的 pty 会做 LF->CRLF 转换导致 gzip/ELF 解析失败。
+    Reading binaries such as /proc/config.gz and /sys/kernel/btf/vmlinux must use this,
+    otherwise the pty of `adb shell cat` performs LF->CRLF translation and breaks gzip/ELF parsing.
     """
     full = f"su -c {shlex.quote(device_cmd)}" if root else device_cmd
     return adb("exec-out", full, serial=serial, binary=True,
@@ -124,14 +125,14 @@ def pick_device(serial: str | None = None) -> str:
         return serial
     devices = list_devices()
     if not devices:
-        raise SystemExit("没有处于 device 状态的 adb 设备，请先连接并授权。")
+        raise SystemExit("no adb device in 'device' state; connect and authorize one first.")
     if len(devices) > 1:
-        raise SystemExit(f"检测到多台设备 {devices}，请用 --serial 指定。")
+        raise SystemExit(f"multiple devices detected {devices}; use --serial to select one.")
     return devices[0]
 
 
 def is_root(serial: str | None = None) -> bool:
-    """通过 id 判断 su 是否可用。"""
+    """Check via id whether su is available."""
     try:
         out = sh("id", serial=serial, root=True, check=False)
         return "uid=0" in str(out)

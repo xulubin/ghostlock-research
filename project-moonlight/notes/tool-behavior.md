@@ -54,7 +54,7 @@ is essentially a controlled firmware download over the BootROM protocol.
 
 ## Network behavior
 
-The tool log shows `正在连接服务器. / 等待服务器响应..` each time the guide runs, and it has an
+The tool log shows `connecting to server (正在连接服务器). / waiting for server response (等待服务器响应)..` each time the guide runs, and it has an
 account/login with an expiry. Capturing with Charles made the server response fail; the only
 request ever observed was to `www.msftconnecttest.com` (a Windows connectivity probe). The tool
 therefore likely validates TLS or is proxy-aware.

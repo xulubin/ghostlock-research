@@ -62,7 +62,7 @@ project-moonlight/
 The working procedure on my unit was:
 
 1. Put the phone into the vendor USB download mode (`com1.0`).
-2. Run the V4.3 tool's `990-4G 引导-v0` routine. Its log shows `正在连接服务器 / 等待服务器响应`
+2. Run the V4.3 tool's `990-4G guide-v0` routine. Its log shows `connecting to server (正在连接服务器) / waiting for server response (等待服务器响应)`
    while it is writing the guide.
 3. The phone reboots to fastboot; `fastboot erase xloader` returns `Finished`.
 4. Extract `ramdisk.img` from `OXF-LGRP3-CHN 11.0.0.187` `UPDATE.APP` (partition #38), patch it with

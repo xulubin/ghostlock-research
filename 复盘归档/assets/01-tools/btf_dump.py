@@ -1,23 +1,25 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-btf_dump.py — 纯 Python BTF (BPF Type Format) 解析器
+btf_dump.py — Pure-Python BTF (BPF Type Format) parser
 
-为什么需要它：
-    GhostLock 适配的「B 类偏移」（结构体字段偏移）在参考流程里用 `bpftool` 提取，
-    bpftool 在 Windows 上没有原生构建。本脚本直接解析设备拉回来的
-    `/sys/kernel/btf/vmlinux`（GKI 内核自带 BTF），在本地离线产出
-    task_struct / rt_mutex_waiter / file_operations / cred / scm ... 等
-    所有伪造结构体所需的字段偏移。
+Why this is needed:
+    The "Class B offsets" (struct field offsets) that GhostLock is adapted with
+    are extracted with `bpftool` in the reference workflow, and bpftool has no
+    native build on Windows. This script parses the
+    `/sys/kernel/btf/vmlinux` pulled from the device directly (GKI kernels ship
+    BTF), and produces offline, locally, the field offsets of
+    task_struct / rt_mutex_waiter / file_operations / cred / scm ... that all
+    forged structs require.
 
-BTF 规范：Documentation/bpf/btf.rst（Linux 树内）
+BTF spec: Documentation/bpf/btf.rst (in the Linux tree)
 
-用法：
+Usage:
     python btf_dump.py vmlinux.btf --struct task_struct
     python btf_dump.py vmlinux.btf --struct rt_mutex_waiter --json out.json
-    python btf_dump.py vmlinux.btf --structs         # 批量 dump 关注列表
-    python btf_dump.py vmlinux.btf --list-structs    # 列出全部结构体名
-    python btf_dump.py --selftest                    # 合成 BTF 自检（无需设备）
+    python btf_dump.py vmlinux.btf --structs         # batch-dump the watch list
+    python btf_dump.py vmlinux.btf --list-structs    # list all struct names
+    python btf_dump.py --selftest                    # synthetic-BTF self-test (no device needed)
 """
 from __future__ import annotations
 
@@ -31,7 +33,7 @@ from pathlib import Path
 BTF_MAGIC = 0xEB9F
 BTF_HEADER_FMT = "<HBBIIIII"  # magic, version, flags, hdr_len, type_off, type_len, str_off, str_len
 
-# kind 编号 -> 名称（BTF_KIND_*）
+# kind number -> name (BTF_KIND_*)
 KIND_NAMES = {
     0: "UNKN", 1: "INT", 2: "PTR", 3: "ARRAY", 4: "STRUCT", 5: "UNION",
     6: "ENUM", 7: "FWD", 8: "TYPEDEF", 9: "VOLATILE", 10: "CONST",
@@ -39,7 +41,7 @@ KIND_NAMES = {
     16: "FLOAT", 17: "DECL_TAG", 18: "TYPE_TAG", 19: "ENUM64",
 }
 
-# 需要逐字段 dump 的结构体（源自看雪适配帖的伪造结构体清单 + IonStack 消费面）
+# Structs to dump field by field (from the forged-struct list in the Kanxue adaptation post + the IonStack consumer surface)
 DEFAULT_STRUCTS = [
     "task_struct",
     "rt_mutex_waiter",
@@ -88,18 +90,18 @@ class BtfType:
 class BTF:
     def __init__(self, blob: bytes):
         if len(blob) < 24:
-            raise ValueError("文件过短，不是 BTF")
+            raise ValueError("file too short, not a BTF blob")
         (magic, version, flags, hdr_len,
          type_off, type_len, str_off, str_len) = struct.unpack_from(BTF_HEADER_FMT, blob, 0)
         if magic != BTF_MAGIC:
-            raise ValueError(f"magic 不匹配: 0x{magic:04x} (期望 0x{BTF_MAGIC:04x})")
+            raise ValueError(f"magic mismatch: 0x{magic:04x} (expected 0x{BTF_MAGIC:04x})")
         self.version = version
         self.flags = flags
         self.strs = blob[hdr_len + str_off: hdr_len + str_off + str_len]
-        self.types: list[BtfType | None] = [None]  # 索引 0 保留给 void
+        self.types: list[BtfType | None] = [None]  # index 0 is reserved for void
         self._parse(blob[hdr_len + type_off: hdr_len + type_off + type_len])
 
-    # ------------------------------------------------------------ 基础访问
+    # ------------------------------------------------------------ basic accessors
     def str_at(self, off: int) -> str:
         if off == 0 or off >= len(self.strs):
             return ""
@@ -126,7 +128,7 @@ class BTF:
                 for _ in range(vlen):
                     m_name, m_type, m_off = struct.unpack_from("<III", b, pos)
                     pos += 12
-                    if kf:  # bitfield: 低 24 位 bit 偏移，高 8 位 bit 宽度
+                    if kf:  # bitfield: low 24 bits = bit offset, high 8 bits = bit width
                         bit_off, bit_size = m_off & 0xFFFFFF, (m_off >> 24) & 0xFF
                     else:
                         bit_off, bit_size = m_off, 0
@@ -143,12 +145,12 @@ class BTF:
                 pos += 4
             elif kind == 19:                                       # ENUM64
                 pos += 12 * vlen
-            # PTR/FWD/TYPEDEF/VOLATILE/CONST/RESTRICT/FUNC/FLOAT/TYPE_TAG: 无附加数据
+            # PTR/FWD/TYPEDEF/VOLATILE/CONST/RESTRICT/FUNC/FLOAT/TYPE_TAG: no extra data
 
             self.types.append(t)
             tid += 1
 
-    # ------------------------------------------------------------ 类型解析
+    # ------------------------------------------------------------ type resolution
     def resolve_name(self, type_id: int, depth: int = 0) -> str:
         if depth > 16:
             return "..."
@@ -158,7 +160,7 @@ class BTF:
             return f"<bad #{type_id}>"
         t = self.types[type_id]  # type: ignore[assignment]
         name = self.str_at(t.name_off)
-        if t.kind in (8, 9, 10, 11, 18):                 # typedef / 限定符 / type_tag
+        if t.kind in (8, 9, 10, 11, 18):                 # typedef / qualifiers / type_tag
             return name or self.resolve_name(t.size_or_type, depth + 1)
         if t.kind == 2:                                  # PTR
             return self.resolve_name(t.size_or_type, depth + 1) + " *"
@@ -202,19 +204,19 @@ class BTF:
                 "size_hex": f"0x{t.size_or_type:x}", "members": members}
 
 
-# ---------------------------------------------------------------- 输出
+# ---------------------------------------------------------------- output
 def print_struct(d: dict) -> None:
     print(f"struct {d['struct']}  size={d['size_hex']} ({d['size']} bytes)")
     print(f"  {'offset':>8}  {'field':<32} type")
     for m in d["members"]:
         bits = f" :{m['bit_size']}" if m["bit_size"] else ""
-        flag = "  <-- 位域" if m["bit_size"] else ""
+        flag = "  <-- bitfield" if m["bit_size"] else ""
         print(f"  {m['byte_off_hex']:>8}  {m['name'] + bits:<32} {m['type']}{flag}")
 
 
-# ---------------------------------------------------------------- 自检
+# ---------------------------------------------------------------- self-test
 def _build_selftest_btf() -> bytes:
-    """合成一个最小 BTF（含 rt_mutex_waiter 布局），用于离线校验解析器。"""
+    """Build a minimal synthetic BTF (with an rt_mutex_waiter layout) for offline parser validation."""
     strs = bytearray(b"\x00")
     off: dict[str, int] = {}
 
@@ -239,7 +241,7 @@ def _build_selftest_btf() -> bytes:
     # #2 struct rb_node (24 bytes: 3 x 8)
     add(s("rb_node"), STRUCT, 3, 24,
         member("__rb_parent_color", 1, 0) + member("rb_right", 1, 64) + member("rb_left", 1, 128))
-    # #3 struct rt_mutex_waiter (0x70), 布局与 6.6 GKI BTF 实测一致
+    # #3 struct rt_mutex_waiter (0x70), layout matches a 6.6 GKI BTF measured on device
     add(s("rt_mutex_waiter"), STRUCT, 6, 0x70,
         member("tree", 2, 0x00 * 8) + member("pi_tree", 2, 0x28 * 8) +
         member("task", 2, 0x50 * 8) + member("lock", 2, 0x58 * 8) +
@@ -253,43 +255,43 @@ def _build_selftest_btf() -> bytes:
 def selftest() -> int:
     blob = _build_selftest_btf()
     btf = BTF(blob)
-    print("[*] 合成 BTF 解析完成，类型数 =", len(btf.types) - 1)
+    print("[*] synthetic BTF parsed, type count =", len(btf.types) - 1)
     d = btf.dump_struct("rt_mutex_waiter")
-    assert d is not None, "未找到 rt_mutex_waiter"
+    assert d is not None, "rt_mutex_waiter not found"
     got = {m["name"]: m["byte_off"] for m in d["members"]}
     expect = {"tree": 0x00, "pi_tree": 0x28, "task": 0x50,
               "lock": 0x58, "wake_state": 0x60, "ww_ctx": 0x68}
     print_struct(d)
-    assert got == expect, f"偏移不符: got={got} expect={expect}"
-    assert d["size"] == 0x70, f"size 不符: {d['size']:#x}"
-    print("\n[+] SELFTEST PASS — BTF 解析器与 rt_mutex_waiter 布局校验通过")
+    assert got == expect, f"offset mismatch: got={got} expect={expect}"
+    assert d["size"] == 0x70, f"size mismatch: {d['size']:#x}"
+    print("\n[+] SELFTEST PASS — BTF parser and rt_mutex_waiter layout check passed")
     return 0
 
 
 # ---------------------------------------------------------------- main
 def main() -> int:
-    ap = argparse.ArgumentParser(description="纯 Python BTF 结构体偏移提取器")
-    ap.add_argument("btf", nargs="?", help="vmlinux.btf 路径")
-    ap.add_argument("--struct", action="append", default=[], help="指定结构体名（可重复）")
-    ap.add_argument("--structs", action="store_true", help="dump 内置关注列表")
-    ap.add_argument("--list-structs", action="store_true", help="列出全部结构体名")
-    ap.add_argument("--json", help="把结果写到 JSON 文件")
-    ap.add_argument("--selftest", action="store_true", help="合成 BTF 自检")
+    ap = argparse.ArgumentParser(description="Pure-Python BTF struct offset extractor")
+    ap.add_argument("btf", nargs="?", help="path to vmlinux.btf")
+    ap.add_argument("--struct", action="append", default=[], help="struct name to dump (repeatable)")
+    ap.add_argument("--structs", action="store_true", help="dump the built-in watch list")
+    ap.add_argument("--list-structs", action="store_true", help="list all struct names")
+    ap.add_argument("--json", help="write results to a JSON file")
+    ap.add_argument("--selftest", action="store_true", help="synthetic-BTF self-test")
     args = ap.parse_args()
 
     if args.selftest:
         return selftest()
     if not args.btf:
-        ap.error("需要 vmlinux.btf，或使用 --selftest")
+        ap.error("vmlinux.btf is required, or use --selftest")
     if not Path(args.btf).exists():
-        ap.error(f"文件不存在: {args.btf}")
+        ap.error(f"file does not exist: {args.btf}")
 
     btf = BTF(Path(args.btf).read_bytes())
     print(f"[*] BTF version={btf.version} types={len(btf.types) - 1} strings={len(btf.strs)}")
 
     if args.list_structs:
         names = btf.list_structs()
-        print(f"[*] 共 {len(names)} 个结构体")
+        print(f"[*] {len(names)} structs in total")
         for n in names:
             print(n)
         return 0
@@ -303,20 +305,20 @@ def main() -> int:
         d = btf.dump_struct(name)
         if d is None:
             missing.append(name)
-            print(f"\n[-] 未找到 struct {name}")
+            print(f"\n[-] struct {name} not found")
             continue
         print()
         print_struct(d)
         results.append(d)
 
     if missing:
-        print(f"\n[!] 缺失 {len(missing)} 个结构体: {', '.join(missing)}")
-        print("    （部分结构在特定 config 下可能不存在，例如未启用 selinux / ashmem）")
+        print(f"\n[!] {len(missing)} structs missing: {', '.join(missing)}")
+        print("    (some structs may not exist under certain configs, e.g. selinux / ashmem not enabled)")
 
     if args.json:
         Path(args.json).write_text(
             json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
-        print(f"\n[+] 已写出 {args.json}")
+        print(f"\n[+] wrote {args.json}")
     return 0
 
 

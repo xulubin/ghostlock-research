@@ -79,7 +79,7 @@ keep the session short and re-enter download mode between probes.
 - **Starting with an LR overwrite.** Without a payload already present at the jump target, the
   overwrite just crashes. The shellcode must be downloaded to `0x22000` first.
 - **Charles as the capture tool.** The guide tool's server request fails while Charles is in the
-  path (the log shows `正在连接服务器 / 等待服务器响应` then failure). The only request seen was a
+  path (the log shows `connecting to server (正在连接服务器) / waiting for server response (等待服务器响应)` then failure). The only request seen was a
   Windows connectivity probe (`www.msftconnecttest.com`), so the tool likely uses certificate
   validation or proxy awareness. Network capture has to happen below the proxy layer.
 

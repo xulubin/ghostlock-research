@@ -1,13 +1,13 @@
 #!/system/bin/sh
-# ⚠ 顺序至关重要！
-#   提权后本进程的 SELinux 上下文变成 u:r:kernel:s0。一旦把 enforcing 恢复为 1，
-#   该域在真实策略下几乎无法执行任何**外部命令**（grep/awk/cat 全部被拒），
-#   只剩 shell 内建（echo/kill/case/...）可用。
-#   ⇒ 必须先做完所有需要外部命令的事，**最后**再恢复 enforcing。
+# WARNING: order is critical!
+#   After the escalation this process's SELinux context is u:r:kernel:s0. Once enforcing is restored to 1,
+#   that domain can barely execute any **external command** under the real policy (grep/awk/cat are all denied),
+#   leaving only shell builtins (echo/kill/case/...).
+#   => finish everything that needs external commands FIRST, and restore enforcing **last**.
 echo "[*] revert start  enforcing=$(cat /sys/fs/selinux/enforce 2>/dev/null)"
 
-# ① 仍在 Permissive 下：清掉 exploit 的驻留进程
-#    纯 shell 内建实现，不依赖 ps/grep/awk（避免受域限制）
+# (1) Still under Permissive: clear the exploit's resident processes
+#     Implemented with pure shell builtins, no dependency on ps/grep/awk (to avoid domain restrictions)
 for d in /proc/[0-9]*; do
   p=${d#/proc/}
   n=$(cat "$d/comm" 2>/dev/null)
@@ -16,11 +16,11 @@ for d in /proc/[0-9]*; do
   esac
 done
 
-# ② 恢复 SELinux Enforcing（撤销 W1）。此后只用内建命令。
+# (2) Restore SELinux Enforcing (undoes W1). Only builtins after this point.
 echo 1 >/sys/fs/selinux/enforce 2>/dev/null
 echo "[*] revert: enforcing restored to 1"
 
-# ③ 终止常驻 root shell 自身（撤销 W2）
+# (3) Terminate the resident root shell itself (undoes W2)
 echo "[*] revert: terminating resident root shell (ppid=$PPID)"
 kill -9 $PPID 2>/dev/null
 echo "[*] revert done"
