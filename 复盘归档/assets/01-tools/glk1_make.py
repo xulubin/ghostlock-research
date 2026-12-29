@@ -316,7 +316,7 @@ def print_dump(blob: bytes) -> None:
 
 # ------------------------------------------------------------------ assembly rules
 ASSETS_DEFAULT = pathlib.Path(__file__).parent / "03-artifacts/apk-analysis/assets/kernel_profiles"
-PROFILE_DEFAULT = "6.1.118-android14-11-gca0ef6d17716-ab13624819.conf"
+PROFILE_DEFAULT = "6.1.118-….conf"
 
 
 def assemble(assets: pathlib.Path, profile_name: str, route_override: str | None) -> tuple[bytes, dict]:

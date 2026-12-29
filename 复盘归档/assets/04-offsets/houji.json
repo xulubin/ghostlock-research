@@ -5,7 +5,7 @@
   "kimage_text_base": 18446743798965862400,
   "mm_struct_sz": 1024,
   "pselect_waiter_shift": 1,
-  "release": "6.1.118-android14-11-gca0ef6d17716-ab13624819",
+  "release": "6.1.118-…",
   "struct_fields": {
     "cred_caps": 40,
     "cred_securebits": 36,

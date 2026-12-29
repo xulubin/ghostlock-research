@@ -29,7 +29,7 @@ distributed.
 | [09-evidence-and-artifacts](复盘归档/09-证据与产物清单.md) | File inventory and hashes |
 | [10-known-issues](复盘归档/10-已知问题与开放议题.md) | Open problems and TODO |
 
-Summary: confirmed that my Xiaomi 14 (`houji`, kernel `6.1.118-android14-11-gca0ef6d17716-ab13624819`) is
+Summary: confirmed that my Xiaomi 14 (a 6.1.118 GKI kernel; build identifiers withheld) is
 vulnerable to the unpatched GhostLock issue, verified it offline, and built a root-shell workflow
 that triggers once, reverts in place, and never touches any partition.
 
